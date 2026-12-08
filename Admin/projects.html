@@ -1,0 +1,514 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectHub - Project Management</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div>
+
+            <div class="brand">
+                <img src="LOGO.jpeg" class="logo">
+                <div class="brand-name">
+                    Project<span>Hub</span>
+                </div>
+            </div>
+
+            <div class="profile">
+                <div class="profile-top">
+                    <div class="avatar">AD</div>
+
+                    <div>
+                        <div class="profile-name" data-admin-name>
+                            College Admin
+                        </div>
+
+                        <div class="profile-role">
+                            College Admin
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-title">Management</div>
+
+            <nav class="nav">
+
+                <a href="dashboard.html">
+                    <span class="nav-icon">⌂</span>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="people.html">
+                    <span class="nav-icon">👥</span>
+                    <span>People Management</span>
+                </a>
+
+                <a href="academic.html">
+                    <span class="nav-icon">▦</span>
+                    <span>Academic Structure</span>
+                </a>
+
+                <a href="projects.html" class="active">
+                    <span class="nav-icon">▣</span>
+                    <span>Project Management</span>
+                </a>
+
+                <a href="chatbot.html">
+                    <span class="nav-icon">🤖</span>
+                    <span>AI Chatbot</span>
+                </a>
+
+                <a href="announcements.html">
+                    <span class="nav-icon">📢</span>
+                    <span>Announcements</span>
+                </a>
+
+                <a href="reports.html">
+                    <span class="nav-icon">▤</span>
+                    <span>Reports</span>
+                </a>
+
+                <a href="settings.html">
+                    <span class="nav-icon">⚙</span>
+                    <span>Settings</span>
+                </a>
+
+            </nav>
+
+        </div>
+
+        <!-- LOGOUT -->
+        <div class="sidebar-bottom">
+
+            <nav class="nav">
+
+                <a href="login.html" data-logout>
+                    <span class="nav-icon">⇥</span>
+                    <span>Logout</span>
+                </a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <button class="mobile-menu" onclick="toggleMenu()">
+                ☰
+            </button>
+
+            <div class="topbar-title">
+                Project Management
+            </div>
+
+            <div class="top-actions">
+
+                <a href="settings.html" class="top-avatar">
+                    AD
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTENT -->
+        <section class="content">
+
+            <div class="page-head">
+
+                <div>
+
+                    <h1>Project Management</h1>
+
+                    <p>
+                        View and monitor project records and their current status.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH / FILTER -->
+            <div class="panel">
+
+                <div class="search-row">
+
+                    <input
+                        id="pq"
+                        class="input"
+                        placeholder="Search projects..."
+                        oninput="renderProjects()"
+                    >
+
+                    <select
+                        id="ps"
+                        class="select"
+                        style="max-width:180px"
+                        onchange="renderProjects()"
+                    >
+
+                        <option value="">
+                            All Status
+                        </option>
+
+                        <option>
+                            Draft
+                        </option>
+
+                        <option>
+                            Submitted
+                        </option>
+
+                        <option>
+                            Under Review
+                        </option>
+
+                        <option>
+                            Approved
+                        </option>
+
+                        <option>
+                            Rejected
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- PROJECT TABLE -->
+                <div class="table-wrap">
+
+                    <table class="data-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Project</th>
+
+                                <th>Student</th>
+
+                                <th>Department</th>
+
+                                <th>Faculty</th>
+
+                                <th>Status</th>
+
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="pr"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROJECT DETAILS MODAL -->
+            <div class="modal" id="pm">
+
+                <div class="modal-card">
+
+                    <div class="modal-head">
+
+                        <h2>Project Details</h2>
+
+                        <button
+                            class="close"
+                            onclick="closeModal('pm')"
+                        >
+                            ×
+                        </button>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label>Project Title</label>
+
+                            <div
+                                class="input"
+                                id="viewTitle"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Student</label>
+
+                            <div
+                                class="input"
+                                id="viewStudent"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Department</label>
+
+                            <div
+                                class="input"
+                                id="viewDepartment"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Faculty</label>
+
+                            <div
+                                class="input"
+                                id="viewFaculty"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Status</label>
+
+                            <div
+                                class="input"
+                                id="viewStatus"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Project ID</label>
+
+                            <div
+                                class="input"
+                                id="viewProjectId"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="form-group full">
+
+                            <label>Description</label>
+
+                            <div
+                                class="input"
+                                id="viewDescription"
+                                style="min-height:100px"
+                            ></div>
+
+                        </div>
+
+
+                        <div class="modal-foot full">
+
+                            <button
+                                type="button"
+                                class="btn"
+                                onclick="closeModal('pm')"
+                            >
+                                Close
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<div id="toast" class="toast"></div>
+
+
+<script src="admin.js"></script>
+
+<script>
+
+function renderProjects() {
+
+    let q = document
+        .getElementById('pq')
+        .value
+        .toLowerCase();
+
+    let st = document
+        .getElementById('ps')
+        .value;
+
+
+    let projects = get(DB.projects).filter(function(x) {
+
+        return (
+            (!st || x.status === st) &&
+            JSON.stringify(x)
+                .toLowerCase()
+                .includes(q)
+        );
+
+    });
+
+
+    document.getElementById('pr').innerHTML = projects.map(function(x) {
+
+        return `
+            <tr>
+
+                <td>
+                    ${esc(x.title || '—')}
+                </td>
+
+                <td>
+                    ${esc(x.student || '—')}
+                </td>
+
+                <td>
+                    ${esc(x.department || '—')}
+                </td>
+
+                <td>
+                    ${esc(x.faculty || '—')}
+                </td>
+
+                <td>
+                    <span class="badge">
+                        ${esc(x.status || 'Draft')}
+                    </span>
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn small cyan"
+                        onclick="viewProject('${x.id}')"
+                    >
+                        View Details
+                    </button>
+
+                </td>
+
+            </tr>
+        `;
+
+    }).join('');
+
+
+    if (!projects.length) {
+
+        document.getElementById('pr').innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    No projects found.
+                </td>
+            </tr>
+        `;
+
+    }
+
+}
+
+
+function viewProject(id) {
+
+    let project = get(DB.projects)
+        .find(function(x) {
+            return x.id === id;
+        });
+
+
+    if (!project) {
+
+        toast('Project not found');
+
+        return;
+
+    }
+
+
+    document.getElementById('viewTitle').textContent =
+        project.title || '—';
+
+
+    document.getElementById('viewStudent').textContent =
+        project.student || '—';
+
+
+    document.getElementById('viewDepartment').textContent =
+        project.department || '—';
+
+
+    document.getElementById('viewFaculty').textContent =
+        project.faculty || '—';
+
+
+    document.getElementById('viewStatus').textContent =
+        project.status || '—';
+
+
+    document.getElementById('viewProjectId').textContent =
+        project.id || '—';
+
+
+    document.getElementById('viewDescription').textContent =
+        project.description || 'No description available.';
+
+
+    openModal('pm');
+
+}
+
+
+renderProjects();
+
+</script>
+
+</body>
+</html>
+```

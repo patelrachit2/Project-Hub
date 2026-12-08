@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectVault – Create New Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg: #060a16;
+    --border: rgba(255,255,255,0.08);
+    --text: #f8fafc;
+    --muted: #8a95b0;
+    --cyan: #2ce0ff;
+    --purple: #7c3cff;
+    --pink: #c026ff;
+    --red: #ff4d6d;
+    --green: #3be1a1;
+    --yellow: #ffc34d;
+    --card: rgba(14,20,42,0.85);
+    --input-bg: rgba(5,9,22,0.7);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 12% 18%, rgba(0,190,255,.13), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(150,40,255,.16), transparent 30%),
+        radial-gradient(circle at 55% 92%, rgba(90,20,190,.14), transparent 34%),
+        linear-gradient(135deg,#050914,#0b1228,#160b2d);
+    overflow-x: hidden;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ─── BG EFFECTS ─── */
+.bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+.glow {
+    position: fixed; border-radius: 50%;
+    filter: blur(140px); pointer-events: none; z-index: 0;
+}
+.glow.one { width:400px; height:400px; background:rgba(0,210,255,.1); top:3%; left:10%; }
+.glow.two { width:350px; height:350px; background:rgba(160,40,255,.13); right:4%; bottom:8%; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    background: rgba(7,11,26,.92);
+    backdrop-filter: blur(28px);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.brand {
+    display: flex; align-items: center; gap: 11px;
+    padding: 4px 10px 26px;
+}
+.logo {
+    width: 40px; height: 40px; border-radius: 11px;
+    object-fit: cover; border: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 0 18px rgba(44,224,255,.2);
+}
+.brand-name { font-size: 19px; font-weight: 700; }
+.brand-name span { color: var(--cyan); }
+
+.profile-bar {
+    padding: 13px;
+    margin-bottom: 22px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 13px;
+    display: flex; align-items: center; gap: 11px;
+}
+.avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+    box-shadow: 0 0 16px rgba(150,40,255,.3);
+    flex-shrink: 0;
+}
+.profile-name { font-size: 13px; font-weight: 600; }
+.profile-role { font-size: 10.5px; color: var(--cyan); margin-top: 3px; }
+
+.nav-label {
+    color: #4e5a72; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.2px;
+    padding: 0 12px 9px;
+}
+.nav { display: flex; flex-direction: column; gap: 3px; }
+.nav a {
+    color: #818ba3; text-decoration: none;
+    padding: 11px 13px; border-radius: 10px;
+    display: flex; align-items: center; gap: 11px;
+    font-size: 13.5px; font-weight: 450; transition: .2s;
+}
+.nav a:hover { color: white; background: rgba(255,255,255,.055); }
+.nav a.active {
+    color: white;
+    background: linear-gradient(90deg, rgba(86,45,255,.22), rgba(40,210,255,.07));
+    border: 1px solid rgba(80,110,255,.18);
+}
+.nav-icon svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ─── MAIN ─── */
+.main {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+}
+
+/* ─── TOPBAR ─── */
+.topbar {
+    height: 68px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 36px;
+    background: rgba(7,11,26,.6);
+    backdrop-filter: blur(22px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.back-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; transition: .2s;
+}
+.back-btn:hover { color: var(--cyan); border-color: rgba(44,224,255,.4); background: rgba(44,224,255,.07); }
+.topbar-title { font-size: 16px; font-weight: 600; }
+.topbar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.topbar-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+}
+
+/* ─── CONTENT ─── */
+.content {
+    padding: 36px 44px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* ─── STEP INDICATOR ─── */
+.step-indicator {
+    display: flex; align-items: center;
+    margin-bottom: 38px;
+    gap: 0;
+}
+.step-item {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; flex: 1;
+    position: relative;
+}
+.step-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px; left: calc(50% + 22px);
+    width: calc(100% - 44px);
+    height: 2px;
+    background: var(--border);
+    transition: background .4s;
+}
+.step-item.completed:not(:last-child)::after {
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+}
+.step-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.12);
+    background: rgba(5,9,22,.8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    transition: .3s; position: relative; z-index: 2;
+}
+.step-item.active .step-circle {
+    border-color: var(--cyan);
+    background: rgba(44,224,255,.12);
+    color: var(--cyan);
+    box-shadow: 0 0 20px rgba(44,224,255,.3);
+}
+.step-item.completed .step-circle {
+    border-color: var(--green);
+    background: rgba(59,225,161,.15);
+    color: var(--green);
+}
+.step-label-text {
+    font-size: 11px; font-weight: 600;
+    color: var(--muted); text-align: center;
+    transition: color .3s;
+}
+.step-item.active .step-label-text { color: var(--cyan); }
+.step-item.completed .step-label-text { color: var(--green); }
+
+/* ─── FORM CARD ─── */
+.form-card {
+    background: rgba(14,20,42,.88);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,.35), 0 0 40px rgba(80,40,190,.1);
+    position: relative;
+}
+.form-card-header {
+    padding: 26px 32px 22px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,.016);
+    display: flex; align-items: center; gap: 14px;
+}
+.header-icon {
+    width: 46px; height: 46px; border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; flex-shrink: 0;
+}
+.form-card-body { padding: 32px; }
+
+/* ─── FORM ELEMENTS ─── */
+.form-group { margin-bottom: 20px; }
+.form-group label {
+    display: block; font-size: 11.5px; font-weight: 600;
+    color: var(--muted); margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: .6px;
+}
+.req { color: var(--red); margin-left: 2px; }
+.hint-text { font-size: 11px; color: rgba(138,149,176,.55); margin-top: 5px; }
+
+input[type="text"], input[type="url"], input[type="email"],
+select, textarea {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid rgba(255,255,255,.09);
+    color: var(--text);
+    padding: 12px 15px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none;
+}
+input::placeholder, textarea::placeholder { color: rgba(138,149,176,.4); }
+select option { background: #0b1228; color: var(--text); }
+input:focus, select:focus, textarea:focus {
+    border-color: rgba(44,224,255,.55);
+    box-shadow: 0 0 0 3px rgba(44,224,255,.1);
+}
+textarea { resize: vertical; min-height: 96px; line-height: 1.6; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+@media(max-width:700px){ .grid-2,.grid-3 { grid-template-columns:1fr; } }
+
+/* ─── CHARACTER COUNTER ─── */
+.input-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 6px;
+}
+.char-count { font-size: 11px; color: rgba(138,149,176,.5); }
+
+/* ─── TAGS ─── */
+.tags-wrapper {
+    background: var(--input-bg);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 11px;
+    padding: 9px 11px;
+    display: flex; flex-wrap: wrap; gap: 7px;
+    align-items: center; min-height: 50px;
+    cursor: text; transition: border-color .2s, box-shadow .2s;
+}
+.tags-wrapper:focus-within {
+    border-color: rgba(44,224,255,.55);
+    box-shadow: 0 0 0 3px rgba(44,224,255,.1);
+}
+.tag-chip {
+    background: rgba(124,60,255,.18);
+    border: 1px solid rgba(124,60,255,.35);
+    color: #c8b6ff;
+    padding: 4px 10px;
+    border-radius: 7px; font-size: 12px;
+    display: flex; align-items: center; gap: 6px;
+    animation: tagIn .18s ease;
+}
+@keyframes tagIn { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.tag-chip .remove-tag {
+    cursor: pointer; opacity: .55; font-size: 10px;
+    width: 14px; height: 14px; display: flex;
+    align-items: center; justify-content: center; transition: opacity .15s;
+}
+.tag-chip .remove-tag:hover { opacity: 1; }
+.tag-input-field {
+    background: none; border: none; outline: none;
+    color: var(--text); font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    flex: 1; min-width: 130px; padding: 3px 4px;
+}
+
+/* ─── VISIBILITY ─── */
+.vis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.vis-option {
+    border: 2px solid rgba(255,255,255,.07);
+    border-radius: 14px; padding: 18px 16px;
+    cursor: pointer; transition: .22s;
+    display: flex; align-items: flex-start; gap: 13px;
+    background: rgba(5,9,22,.5); position: relative;
+}
+.vis-option input[type="radio"] { display: none; }
+.vis-icon-box {
+    width: 42px; height: 42px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+}
+.vis-option.public .vis-icon-box { background: rgba(59,225,161,.1); color: var(--green); }
+.vis-option.private .vis-icon-box { background: rgba(255,77,109,.1); color: var(--red); }
+.vis-text strong { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+.vis-text p { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+.vis-check {
+    position: absolute; top: 14px; right: 14px;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; transition: .2s;
+}
+.vis-option.selected.public {
+    border-color: rgba(59,225,161,.5);
+    background: rgba(59,225,161,.05);
+}
+.vis-option.selected.public .vis-check {
+    background: var(--green); border-color: var(--green); color: #060a16;
+}
+.vis-option.selected.private {
+    border-color: rgba(255,77,109,.5);
+    background: rgba(255,77,109,.05);
+}
+.vis-option.selected.private .vis-check {
+    background: var(--red); border-color: var(--red); color: white;
+}
+
+/* ─── PROJECT TYPE GRID ─── */
+.type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+.type-option {
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px; padding: 14px 10px;
+    cursor: pointer; transition: .2s;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    background: rgba(5,9,22,.5); text-align: center;
+}
+.type-option input[type="radio"] { display: none; }
+.type-option .type-icon {
+    font-size: 22px;
+    width: 44px; height: 44px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.04);
+    transition: .2s;
+}
+.type-option span { font-size: 11.5px; font-weight: 500; color: var(--muted); transition: .2s; }
+.type-option:hover { border-color: rgba(44,224,255,.3); }
+.type-option.selected {
+    border-color: rgba(44,224,255,.5);
+    background: rgba(44,224,255,.06);
+}
+.type-option.selected .type-icon { background: rgba(44,224,255,.12); }
+.type-option.selected span { color: var(--cyan); }
+
+/* ─── REVIEW GRID ─── */
+.review-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.review-item {
+    background: rgba(5,9,22,.6);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 12px; padding: 14px 16px;
+}
+.review-item .r-label {
+    font-size: 10.5px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px;
+}
+.review-item .r-value {
+    font-size: 13.5px; font-weight: 500; color: var(--text);
+    word-break: break-word;
+}
+.review-item .r-value.empty { color: rgba(138,149,176,.35); font-style: italic; }
+.review-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.review-tag {
+    background: rgba(124,60,255,.15);
+    border: 1px solid rgba(124,60,255,.3);
+    color: #c8b6ff; padding: 3px 9px; border-radius: 6px; font-size: 11px;
+}
+
+/* ─── NAV BUTTONS ─── */
+.form-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 32px;
+    border-top: 1px solid var(--border);
+    background: rgba(5,9,22,.3);
+}
+.btn-secondary {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.1);
+    color: var(--muted); padding: 11px 22px;
+    border-radius: 10px; font-size: 13.5px; font-weight: 500;
+    cursor: pointer; transition: .2s; font-family: 'Inter', sans-serif;
+}
+.btn-secondary:hover { color: white; border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.07); }
+.btn-primary {
+    display: flex; align-items: center; gap: 9px;
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border: none; color: white; padding: 12px 28px;
+    border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; transition: .2s; font-family: 'Inter', sans-serif;
+    box-shadow: 0 4px 22px rgba(44,224,255,.22);
+    letter-spacing: .3px;
+}
+.btn-primary:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 6px 28px rgba(44,224,255,.32); }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+/* ─── STEP PANELS ─── */
+.step-panel { display: none; }
+.step-panel.active { display: block; }
+
+/* ─── SECTION DIVIDER ─── */
+.section-divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 24px 0 20px;
+}
+.section-divider span {
+    font-size: 10.5px; font-weight: 700; color: var(--purple);
+    text-transform: uppercase; letter-spacing: 1px;
+    white-space: nowrap;
+}
+.section-divider::before, .section-divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,60,255,.3), transparent);
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar-wrap {
+    height: 3px;
+    background: rgba(255,255,255,.06);
+    position: absolute; bottom: 0; left: 0; right: 0;
+}
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+    border-radius: 0 2px 2px 0;
+}
+
+/* ─── TOAST ─── */
+.toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: rgba(14,20,42,.95);
+    border: 1px solid rgba(59,225,161,.35);
+    color: var(--green); padding: 14px 20px;
+    border-radius: 12px; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    transform: translateY(80px); opacity: 0;
+    transition: .4s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ─── SUCCESS OVERLAY ─── */
+.success-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(5,9,22,.92);
+    backdrop-filter: blur(16px);
+    z-index: 200;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 22px;
+    text-align: center; padding: 24px;
+}
+.success-overlay.show { display: flex; }
+.success-ring {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(59,225,161,.1);
+    border: 3px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; color: var(--green);
+    animation: popIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.success-overlay h2 { font-size: 26px; font-weight: 700; }
+.success-overlay p { color: var(--muted); font-size: 14px; max-width: 480px; line-height: 1.6; }
+.success-actions { display: flex; gap: 14px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.success-btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    border: none; color: white; padding: 13px 30px;
+    border-radius: 11px; font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    box-shadow: 0 4px 22px rgba(44,224,255,.25);
+    transition: .2s;
+}
+.success-btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+.success-btn-secondary {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12);
+    color: var(--text); padding: 13px 30px;
+    border-radius: 11px; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: 'Inter', sans-serif; transition: .2s;
+}
+.success-btn-secondary:hover { background: rgba(255,255,255,.09); }
+</style>
+
+<style id="simple-card-theme-override">
+/* Simple, consistent card styling: remove rotating glow/reflection effects. */
+.sweep-card::before, .sweep-card::after,
+.card-border-wrapper::before, .card-border-wrapper::after,
+.uni-card::before, .uni-card::after,
+.stat-card::before, .stat-card::after,
+.stats-card::before, .stats-card::after,
+.dash-card::before, .dash-card::after,
+.proj-card::before, .proj-card::after,
+.panel-card::before, .panel-card::after,
+.form-card::before, .form-card::after,
+.project-notice-card::before, .project-notice-card::after,
+.public-project-card::before, .public-project-card::after,
+.team-card::before, .team-card::after,
+.card::before, .card::after {
+  animation: none !important;
+  background-image: none !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+.sweep-card, .card-border-wrapper, .uni-card, .stat-card, .stats-card,
+.dash-card, .proj-card, .panel-card, .form-card, .project-notice-card,
+.public-project-card, .team-card, .card, .card-deadline, .report-card-item {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  background-image: none !important;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+.sweep-card:hover, .card-border-wrapper:hover, .uni-card:hover, .stat-card:hover,
+.stats-card:hover, .dash-card:hover, .proj-card:hover, .panel-card:hover,
+.form-card:hover, .project-notice-card:hover, .public-project-card:hover,
+.team-card:hover, .card:hover, .card-deadline:hover, .report-card-item:hover {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+  transform: none;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+    <div class="brand">
+        <img src="LOGO.jpeg" class="logo" alt="ProjectVault">
+        <div class="brand-name">Project<span>Vault</span></div>
+    </div>
+
+    <div class="profile-bar">
+        <div class="avatar">AJ</div>
+        <div>
+            <div class="profile-name">Alex Johnson</div>
+            <div class="profile-role">Student · CS Dept.</div>
+        </div>
+    </div>
+
+    <div class="nav-label">Workspace</div>
+    <nav class="nav">
+        <a href="dashboard.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+            Dashboard
+        </a>
+        <a href="project.html" class="active">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            Projects
+        </a>
+        <a href="upload.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+            Upload
+        </a>
+        <a href="deadline.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            Deadlines
+        </a>
+        <a href="notice.html" class="">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+            </span>
+            <span>Notice</span>
+        </a>
+
+        <a href="faculty_feedback.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            Faculty Feedback
+        </a>
+        <a href="notifications.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            Notifications
+        </a>
+    </nav>
+
+    <div class="nav-label" style="margin-top:22px;">Account</div>
+    <nav class="nav">
+        <a href="#"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profile</a>
+        <a href="#"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings</a>
+    </nav>
+
+    <div style="margin-top:auto;">
+        <nav class="nav">
+            <a href="LOGIN.html"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>Logout</a>
+        </nav>
+    </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <a href="project.html" class="back-btn" title="Back to Projects">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <div class="topbar-title">Create New Project</div>
+                <div class="topbar-sub">Set up your project repository in a few steps</div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="topbar-avatar">AJ</div>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- STEP INDICATOR -->
+        <div class="step-indicator" id="stepIndicator">
+            <div class="step-item active" id="si-1">
+                <div class="step-circle">1</div>
+                <div class="step-label-text">Basic Info</div>
+            </div>
+            <div class="step-item" id="si-2">
+                <div class="step-circle">2</div>
+                <div class="step-label-text">Academic</div>
+            </div>
+            <div class="step-item" id="si-3">
+                <div class="step-circle">3</div>
+                <div class="step-label-text">Tech Stack</div>
+            </div>
+            <div class="step-item" id="si-4">
+                <div class="step-circle">4</div>
+                <div class="step-label-text">Visibility</div>
+            </div>
+            <div class="step-item" id="si-5">
+                <div class="step-circle"><i class="fa-solid fa-check" style="font-size:12px;"></i></div>
+                <div class="step-label-text">Review</div>
+            </div>
+        </div>
+
+        <!-- FORM CARD -->
+        <div class="form-card" id="formCard">
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressBar" style="width:20%"></div>
+            </div>
+
+            <!-- ── STEP 1: Basic Info ── -->
+            <div class="step-panel active" id="step1">
+                <div class="form-card-header">
+                    <div class="header-icon" style="background:rgba(44,224,255,.1); color:var(--cyan);">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:16px; font-weight:700;">Project Identity</div>
+                        <div style="font-size:12px; color:var(--muted); margin-top:3px;">Give your project a name, description and category</div>
+                    </div>
+                </div>
+                <div class="form-card-body">
+
+                    <div class="form-group">
+                        <label>Project Title <span class="req">*</span></label>
+                        <input type="text" id="projTitle" placeholder="e.g. AI-Powered Attendance System" maxlength="80"
+                            oninput="updateCharCount('projTitle','titleCount',80); liveReview()">
+                        <div class="input-meta">
+                            <span class="hint-text">Make it clear and descriptive</span>
+                            <span class="char-count" id="titleCount">0/80</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Short Description <span class="req">*</span></label>
+                        <textarea id="projDesc" placeholder="Describe what your project does, the problem it solves, and how it works…" maxlength="400" rows="4"
+                            oninput="updateCharCount('projDesc','descCount',400); liveReview()"></textarea>
+                        <div class="input-meta">
+                            <span class="hint-text">This will appear on your public project card</span>
+                            <span class="char-count" id="descCount">0/400</span>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"><span>Project Type</span></div>
+
+                    <div class="form-group">
+                        <div class="type-grid" id="typeGrid">
+                            <label class="type-option selected" onclick="selectType(this,'Web App')">
+                                <input type="radio" name="projType" value="Web App" checked>
+                                <div class="type-icon">🌐</div>
+                                <span>Web App</span>
+                            </label>
+                            <label class="type-option" onclick="selectType(this,'Mobile App')">
+                                <input type="radio" name="projType" value="Mobile App">
+                                <div class="type-icon">📱</div>
+                                <span>Mobile App</span>
+                            </label>
+                            <label class="type-option" onclick="selectType(this,'AI / ML')">
+                                <input type="radio" name="projType" value="AI / ML">
+                                <div class="type-icon">🤖</div>
+                                <span>AI / ML</span>
+                            </label>
+                            <label class="type-option" onclick="selectType(this,'Desktop')">
+                                <input type="radio" name="projType" value="Desktop">
+                                <div class="type-icon">🖥️</div>
+                                <span>Desktop</span>
+                            </label>
+                            <label class="type-option" onclick="selectType(this,'IoT')">
+                                <input type="radio" name="projType" value="IoT">
+                                <div class="type-icon">📡</div>
+                                <span>IoT</span>
+                            </label>
+                            <label class="type-option" onclick="selectType(this,'Data Science')">
+                                <input type="radio" name="projType" value="Data Science">
+                                <div class="type-icon">📊</div>
+                                <span>Data Science</span>
+                            </label>
+                            <label class="type-option" onclick="selectType(this,'Cybersecurity')">
+                                <input type="radio" name="projType" value="Cybersecurity">
+                                <div class="type-icon">🔐</div>
+                                <span>Cybersecurity</span>
+                            </label>
+                            <label class="type-option" onclick="selectType(this,'Other')">
+                                <input type="radio" name="projType" value="Other">
+                                <div class="type-icon">⚙️</div>
+                                <span>Other</span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="form-nav">
+                    <div></div>
+                    <button class="btn-primary" onclick="goStep(2)">
+                        Continue <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── STEP 2: Academic Details ── -->
+            <div class="step-panel" id="step2">
+                <div class="form-card-header">
+                    <div class="header-icon" style="background:rgba(124,60,255,.1); color:var(--purple);">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:16px; font-weight:700;">Academic Details</div>
+                        <div style="font-size:12px; color:var(--muted); margin-top:3px;">Connect this project to your academic profile</div>
+                    </div>
+                </div>
+                <div class="form-card-body">
+
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label>Department <span class="req">*</span></label>
+                            <select id="projDept" onchange="liveReview()" required>
+                                <option value="" disabled selected>Select dept.</option>
+                                <option>Computer Science</option>
+                                <option>Information Technology</option>
+                                <option>Electronics &amp; Comm.</option>
+                                <option>Electrical Engineering</option>
+                                <option>Mechanical Engineering</option>
+                                <option>Civil Engineering</option>
+                                <option>BCA / MCA</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Academic Year</label>
+                            <select id="projYear" onchange="liveReview()">
+                                <option value="" disabled selected>Select year</option>
+                                <option>1st Year</option>
+                                <option>2nd Year</option>
+                                <option>3rd Year</option>
+                                <option>Final Year</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Semester</label>
+                            <select id="projSem" onchange="liveReview()">
+                                <option value="" disabled selected>Select sem</option>
+                                <option>Semester 1</option>
+                                <option>Semester 2</option>
+                                <option>Semester 3</option>
+                                <option>Semester 4</option>
+                                <option>Semester 5</option>
+                                <option>Semester 6</option>
+                                <option>Semester 7</option>
+                                <option>Semester 8</option>
+                            </select>
+                        </div>
+                    </div>
+                 
+                    <div class="grid-2">
+
+                        <div class="form-group">
+
+                            <label>
+                                Enrollment No. <span class="req">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="projEnrollment"
+                                   placeholder="e.g. 23BCA001"
+                                   oninput="liveReview()">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>
+                                Roll No. <span class="req">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="projRollNo"
+                                   placeholder="e.g. 15"
+                                   oninput="liveReview()">
+
+                        </div>
+
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Course / Subject</label>
+                            <input type="text" id="projCourse" placeholder="e.g. Final Year Project, DBMS Lab" oninput="liveReview()">
+                        </div>
+                        <div class="form-group">
+                            <label>Guide / Faculty Name</label>
+                            <input type="text" id="projGuide" placeholder="e.g. Prof. R. Sharma" oninput="liveReview()">
+                        </div>
+                    </div>
+
+                    <div class="section-divider"><span>Team</span></div>
+
+                    <div class="form-group">
+                        <label>Team Members</label>
+                        <div id="teamMemberRows"></div>
+                        <button type="button" class="btn-secondary" style="margin-top:10px;" onclick="addTeamMemberRow()">
+                            <i class="fa-solid fa-plus"></i> Add Team Member
+                        </button>
+                        <input type="hidden" id="projTeam">
+                        <div class="hint-text" style="margin-top:8px;">Add each teammate separately. You are automatically added as the project owner.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Project Start Date</label>
+                        <input type="date" id="projStart" oninput="liveReview()" readonly>
+                    </div>
+
+                </div>
+                <div class="form-nav">
+                    <button class="btn-secondary" onclick="goStep(1)">
+                        <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn-primary" onclick="goStep(3)">
+                        Continue <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── STEP 3: Tech Stack ── -->
+            <div class="step-panel" id="step3">
+                <div class="form-card-header">
+                    <div class="header-icon" style="background:rgba(192,38,255,.1); color:var(--pink);">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:16px; font-weight:700;">Technology Stack</div>
+                        <div style="font-size:12px; color:var(--muted); margin-top:3px;">Tell the community what you built this with</div>
+                    </div>
+                </div>
+                <div class="form-card-body">
+
+                    <div class="form-group">
+                        <label>Technologies Used <span class="req">*</span></label>
+                        <div class="tags-wrapper" id="tagsWrapper" onclick="document.getElementById('tagField').focus()">
+                            <input class="tag-input-field" id="tagField" type="text" placeholder="Type a tech and press Enter or comma…">
+                        </div>
+                        <div class="hint-text" style="margin-top:6px;">e.g. Python, React, TensorFlow, MySQL, Node.js</div>
+                    </div>
+
+                    <!-- Quick-add chips -->
+                    <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:-4px; margin-bottom:20px;">
+                        <button type="button" class="quick-chip" onclick="quickAddTag('Python')">+ Python</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('React')">+ React</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('Node.js')">+ Node.js</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('MySQL')">+ MySQL</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('MongoDB')">+ MongoDB</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('TensorFlow')">+ TensorFlow</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('Flask')">+ Flask</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('Django')">+ Django</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('Java')">+ Java</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('C++')">+ C++</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('Firebase')">+ Firebase</button>
+                        <button type="button" class="quick-chip" onclick="quickAddTag('Docker')">+ Docker</button>
+                    </div>
+
+                    <div class="section-divider"><span>Project Links</span></div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>GitHub Repository URL</label>
+                            <input type="url" id="projGithub" placeholder="https://github.com/username/repo" oninput="liveReview()">
+                        </div>
+                        <div class="form-group">
+                            <label>Live Demo / Deployed URL</label>
+                            <input type="url" id="projDemo" placeholder="https://your-project.vercel.app" oninput="liveReview()">
+                        </div>
+                    </div>
+
+                </div>
+                <div class="form-nav">
+                    <button class="btn-secondary" onclick="goStep(2)">
+                        <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn-primary" onclick="goStep(4)">
+                        Continue <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── STEP 4: Visibility ── -->
+            <div class="step-panel" id="step4">
+                <div class="form-card-header">
+                    <div class="header-icon" style="background:rgba(255,195,77,.1); color:var(--yellow);">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:16px; font-weight:700;">Visibility Settings</div>
+                        <div style="font-size:12px; color:var(--muted); margin-top:3px;">Choose who can discover and view your project</div>
+                    </div>
+                </div>
+                <div class="form-card-body">
+
+                    <div class="vis-grid" id="visGrid">
+                        <label class="vis-option public selected" onclick="selectVis(this,'public')">
+                            <input type="radio" name="visibility" value="public" checked>
+                            <div class="vis-icon-box"><i class="fa-solid fa-globe"></i></div>
+                            <div class="vis-text">
+                                <strong>Public</strong>
+                                <p>Your project will appear in the public directory. Other students can discover, view, and learn from it.</p>
+                            </div>
+                            <div class="vis-check"><i class="fa-solid fa-check"></i></div>
+                        </label>
+
+                        <label class="vis-option private" onclick="selectVis(this,'private')">
+                            <input type="radio" name="visibility" value="private">
+                            <div class="vis-icon-box"><i class="fa-solid fa-lock"></i></div>
+                            <div class="vis-text">
+                                <strong>Private</strong>
+                                <p>Only you and your team members can access this project. Still submittable to faculty for evaluation.</p>
+                            </div>
+                            <div class="vis-check"><i class="fa-solid fa-check"></i></div>
+                        </label>
+                    </div>
+
+                    <div style="margin-top:22px; background:rgba(44,224,255,.04); border:1px solid rgba(44,224,255,.15); border-radius:12px; padding:16px 18px; display:flex; align-items:flex-start; gap:12px;">
+                        <i class="fa-solid fa-circle-info" style="color:var(--cyan); margin-top:2px;"></i>
+                        <div style="font-size:12.5px; color:var(--muted); line-height:1.6;">
+                            You can change the visibility of your project at any time from the project workspace settings. 
+                            Public projects are reviewed before appearing in the Top Projects section.
+                        </div>
+                    </div>
+
+                </div>
+                <div class="form-nav">
+                    <button class="btn-secondary" onclick="goStep(3)">
+                        <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn-primary" onclick="goStep(5)">
+                        Review Project <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── STEP 5: Review ── -->
+            <div class="step-panel" id="step5">
+                <div class="form-card-header">
+                    <div class="header-icon" style="background:rgba(59,225,161,.1); color:var(--green);">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:16px; font-weight:700;">Review & Create</div>
+                        <div style="font-size:12px; color:var(--muted); margin-top:3px;">Confirm your project details before creating the repository</div>
+                    </div>
+                </div>
+                <div class="form-card-body">
+                    <div class="review-grid" id="reviewGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div style="margin-top:20px; background:rgba(124,60,255,.04); border:1px solid rgba(124,60,255,.15); border-radius:12px; padding:16px 18px; display:flex; align-items:flex-start; gap:12px;">
+                        <i class="fa-solid fa-rocket" style="color:var(--purple); margin-top:2px;"></i>
+                        <div style="font-size:12.5px; color:var(--muted); line-height:1.6;">
+                            After creating the project, you'll be taken to your <strong style="color:var(--text);">Project Workspace</strong> where you can upload source code, add screenshots, set a live demo, write documentation, manage your team, and submit to faculty.
+                        </div>
+                    </div>
+                </div>
+                <div class="form-nav">
+                    <button class="btn-secondary" onclick="goStep(4)">
+                        <i class="fa-solid fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn-primary" id="createBtn" onclick="createProject()">
+                        <i class="fa-solid fa-circle-check"></i> Create Project Repository
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        <!-- /form-card -->
+
+    </div>
+    <!-- /content -->
+</div>
+<!-- /main -->
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+    <div class="success-ring">✓</div>
+    <h2>Project Created!</h2>
+    <p id="successMsg">"dura" has been created and saved. Head to the workspace to upload files, add a live demo, screenshots, documentation, and submit to faculty.</p>
+    <div class="success-actions">
+        <button class="success-btn-primary" onclick="goToWorkspace()">
+            <i class="fa-solid fa-rocket"></i> Open Project Workspace
+        </button>
+        <button class="success-btn-secondary" onclick="document.getElementById('successOverlay').classList.remove('show')">
+            Stay Here
+        </button>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastMsg">Project created successfully!</span>
+</div>
+
+<style>
+.destination-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.destination-option{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(255,255,255,.025);cursor:pointer;transition:.2s}
+.destination-option input{margin-top:5px;accent-color:var(--cyan)}
+.destination-option.selected{border-color:var(--cyan);background:rgba(44,224,255,.07)}
+.destination-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;background:rgba(44,224,255,.1);color:var(--cyan)}
+.destination-option strong{display:block;font-size:13px;color:var(--text)}
+.destination-option p{font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0 0}
+.team-member-row{display:grid;grid-template-columns:1.2fr 1fr .7fr auto;gap:10px;align-items:end;padding:13px;margin-bottom:10px;border:1px solid rgba(255,255,255,.09);border-radius:11px;background:rgba(255,255,255,.02)}
+.team-member-row .form-group{margin-bottom:0;min-width:0}
+.team-member-row label{font-size:11px}
+.team-member-row input{width:100%;min-width:0}
+.remove-member{height:40px;width:40px;border:1px solid rgba(255,77,109,.25);border-radius:9px;background:rgba(255,77,109,.08);color:var(--red);cursor:pointer}
+@media(max-width:700px){.destination-grid{grid-template-columns:1fr}.team-member-row{grid-template-columns:1fr 1fr}.team-member-row .member-name{grid-column:1/-1}.remove-member{width:100%}}
+.quick-chip {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.09);
+    color: var(--muted); padding: 6px 13px;
+    border-radius: 8px; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: .18s; font-family: 'Inter', sans-serif;
+}
+.quick-chip:hover {
+    background: rgba(124,60,255,.14);
+    color: #c8b6ff; border-color: rgba(124,60,255,.35);
+}
+</style>
+
+<script>
+// ─── STATE ───
+let currentStep = 1;
+const TOTAL_STEPS = 5;
+const tags = [];
+let projectDestination = 'global';
+let teamMemberCount = 0;
+
+// Automatically set the project start date to today's local date.
+(function setAutomaticStartDate() {
+    const dateInput = document.getElementById('projStart');
+    if (!dateInput) return;
+    const now = new Date();
+    const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+        .toISOString().slice(0, 10);
+    dateInput.value = localDate;
+})();
+
+
+// ─── TEAM MEMBERS ───
+function addTeamMemberRow(name = '', enrollment = '', roll = '') {
+    if (document.querySelectorAll('.team-member-row').length >= 12) { showToast('You can add up to 12 team members.', true); return; }
+    const id = ++teamMemberCount;
+    const row = document.createElement('div');
+    row.className = 'team-member-row';
+    row.dataset.memberId = String(id);
+    row.innerHTML = `
+        <div class="form-group member-name">
+            <label>Member Name${projectDestination === 'faculty' ? ' *' : ''}</label>
+            <input type="text" class="member-name-input" placeholder="Full name" value="${escapeAttribute(name)}" oninput="syncTeamData()">
+        </div>
+        <div class="form-group">
+            <label>Enrollment No.${projectDestination === 'faculty' ? ' *' : ''}</label>
+            <input type="text" class="member-enrollment-input" placeholder="e.g. 23BCA001" value="${escapeAttribute(enrollment)}" oninput="syncTeamData()" ${projectDestination === 'faculty' ? 'required' : ''}>
+        </div>
+        <div class="form-group">
+            <label>Roll No.${projectDestination === 'faculty' ? ' *' : ''}</label>
+            <input type="text" class="member-roll-input" placeholder="e.g. 15" value="${escapeAttribute(roll)}" oninput="syncTeamData()" ${projectDestination === 'faculty' ? 'required' : ''}>
+        </div>
+        <button type="button" class="remove-member" title="Remove member" onclick="removeTeamMemberRow(this)"><i class="fa-solid fa-trash"></i></button>`;
+    document.getElementById('teamMemberRows').appendChild(row);
+    syncTeamData();
+}
+
+function escapeAttribute(value) {
+    return String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function removeTeamMemberRow(button) {
+    button.closest('.team-member-row').remove();
+    syncTeamData();
+}
+
+function renderTeamMemberRows() {
+    document.querySelectorAll('.team-member-row').forEach(row => {
+        const enrollment = row.querySelector('.member-enrollment-input').value;
+        const roll = row.querySelector('.member-roll-input').value;
+        const name = row.querySelector('.member-name-input').value;
+        row.remove();
+        addTeamMemberRow(name, enrollment, roll);
+    });
+}
+
+function getTeamMembers() {
+    return Array.from(document.querySelectorAll('.team-member-row')).map(row => ({
+        name: row.querySelector('.member-name-input').value.trim(),
+        enrollmentNo: row.querySelector('.member-enrollment-input').value.trim(),
+        rollNo: row.querySelector('.member-roll-input').value.trim()
+    })).filter(member => member.name || member.enrollmentNo || member.rollNo);
+}
+
+function syncTeamData() {
+    const members = getTeamMembers();
+    document.getElementById('projTeam').value = members.map(member => member.name).filter(Boolean).join(', ');
+    liveReview();
+}
+
+// ─── STEP NAV ───
+function goStep(n) {
+    if (n === 2 && !validateStep1()) return;
+    if (n === 3 && !validateStep2()) return;
+
+    document.getElementById('step' + currentStep).classList.remove('active');
+    document.getElementById('si-' + currentStep).classList.remove('active');
+
+    if (n > currentStep) {
+        document.getElementById('si-' + currentStep).classList.add('completed');
+        // mark circle as check
+        const circle = document.querySelector('#si-' + currentStep + ' .step-circle');
+        if(circle && currentStep < 5) circle.innerHTML = '<i class="fa-solid fa-check" style="font-size:11px;"></i>';
+    } else {
+        // going back: restore number
+        document.getElementById('si-' + (currentStep)).classList.remove('completed');
+        const circle = document.querySelector('#si-' + currentStep + ' .step-circle');
+        if(circle) circle.innerHTML = currentStep;
+    }
+
+    currentStep = n;
+    document.getElementById('step' + currentStep).classList.add('active');
+    document.getElementById('si-' + currentStep).classList.add('active');
+
+    // progress bar
+    const pct = (currentStep / TOTAL_STEPS) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+
+    if (currentStep === 5) buildReview();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── VALIDATION ───
+function validateStep1() {
+    const title = document.getElementById('projTitle').value.trim();
+    const desc = document.getElementById('projDesc').value.trim();
+    if (!title) { shakeField('projTitle', 'Project title is required'); return false; }
+    if (!desc)  { shakeField('projDesc', 'Please add a short description'); return false; }
+    return true;
+}
+function validateStep2() {
+    const dept = document.getElementById('projDept').value;
+    if (!dept) { shakeField('projDept', 'Please select a department'); return false; }
+    return true;
+}
+
+function shakeField(id, msg) {
+    const el = document.getElementById(id);
+    el.style.borderColor = 'var(--red)';
+    el.style.boxShadow = '0 0 0 3px rgba(255,77,109,.15)';
+    showToast(msg, true);
+    setTimeout(() => {
+        el.style.borderColor = '';
+        el.style.boxShadow = '';
+    }, 2000);
+}
+
+// ─── PROJECT TYPE ───
+function selectType(el, val) {
+    document.querySelectorAll('.type-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    liveReview();
+}
+
+// ─── VISIBILITY ───
+function selectVis(el, type) {
+    document.querySelectorAll('.vis-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    liveReview();
+}
+
+// ─── TAGS ───
+document.addEventListener('DOMContentLoaded', () => {
+    const field = document.getElementById('tagField');
+    if (!field) return;
+    field.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            addTag(field.value.trim().replace(/,/g, ''));
+            field.value = '';
+        }
+        if (e.key === 'Backspace' && field.value === '' && tags.length) {
+            removeTag(tags.length - 1);
+        }
+    });
+});
+
+function addTag(val) {
+    if (!val || tags.includes(val) || tags.length >= 12) return;
+    tags.push(val);
+    renderTags();
+    liveReview();
+}
+
+function removeTag(i) {
+    tags.splice(i, 1);
+    renderTags();
+    liveReview();
+}
+
+function renderTags() {
+    const wrapper = document.getElementById('tagsWrapper');
+    const field = document.getElementById('tagField');
+    wrapper.querySelectorAll('.tag-chip').forEach(c => c.remove());
+    tags.forEach((t, i) => {
+        const chip = document.createElement('span');
+        chip.className = 'tag-chip';
+        chip.innerHTML = `${t}<span class="remove-tag" onclick="removeTag(${i})">✕</span>`;
+        wrapper.insertBefore(chip, field);
+    });
+}
+
+function quickAddTag(val) {
+    addTag(val);
+}
+
+// ─── CHAR COUNTER ───
+function updateCharCount(inputId, countId, max) {
+    const len = document.getElementById(inputId).value.length;
+    document.getElementById(countId).textContent = len + '/' + max;
+}
+
+// ─── LIVE REVIEW ───
+function liveReview() { /* triggers on input changes, review built on step 5 */ }
+
+// ─── BUILD REVIEW ───
+function buildReview() {
+    const title    = document.getElementById('projTitle').value || '—';
+    const desc     = document.getElementById('projDesc').value || '—';
+    const type     = document.querySelector('input[name="projType"]:checked')?.value || '—';
+    const dept     = document.getElementById('projDept').value || '—';
+    const year     = document.getElementById('projYear').value || '—';
+    const sem      = document.getElementById('projSem').value || '—';
+    const course   = document.getElementById('projCourse').value || '—';
+    const guide    = document.getElementById('projGuide').value || '—';
+    const team     = document.getElementById('projTeam').value || '—';
+    const members  = getTeamMembers();
+    const destination = 'global';
+    const github   = document.getElementById('projGithub').value || '—';
+    const demo     = document.getElementById('projDemo').value || '—';
+    const vis      = document.querySelector('input[name="visibility"]:checked')?.value || 'public';
+
+    const tagHTML = tags.length
+        ? tags.map(t => `<span class="review-tag">${t}</span>`).join('')
+        : '<span style="color:rgba(138,149,176,.35); font-style:italic;">None added</span>';
+
+    document.getElementById('reviewGrid').innerHTML = `
+        <div class="review-item" style="grid-column:1/-1;">
+            <div class="r-label">Project Title</div>
+            <div class="r-value" style="font-size:16px; font-weight:700;">${title}</div>
+        </div>
+        <div class="review-item" style="grid-column:1/-1;">
+            <div class="r-label">Description</div>
+            <div class="r-value" style="font-size:13px; line-height:1.6; color:var(--muted);">${desc}</div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">Project Type</div>
+            <div class="r-value">${type}</div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">Visibility</div>
+            <div class="r-value" style="color:${vis==='public'?'var(--green)':'var(--red)'};">
+                <i class="fa-solid ${vis==='public'?'fa-globe':'fa-lock'}" style="font-size:11px; margin-right:5px;"></i>${vis.charAt(0).toUpperCase()+vis.slice(1)}
+            </div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">Department</div>
+            <div class="r-value">${dept}</div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">Year / Semester</div>
+            <div class="r-value">${year} · ${sem}</div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">Course</div>
+            <div class="r-value ${!document.getElementById('projCourse').value?'empty':''}">${course}</div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">Faculty Guide</div>
+            <div class="r-value ${!document.getElementById('projGuide').value?'empty':''}">${guide}</div>
+        </div>
+        <div class="review-item" style="grid-column:1/-1;">
+            <div class="r-label">Team Members</div>
+            <div class="r-value ${!team?'empty':''}">${team}</div>
+            ${members.length ? `<div style="margin-top:8px;font-size:12px;color:var(--muted);">${members.map((m,i)=>`<div>${i+1}. ${m.name || 'Unnamed member'}${m.enrollmentNo ? ' · Enrollment: '+m.enrollmentNo : ''}${m.rollNo ? ' · Roll: '+m.rollNo : ''}</div>`).join('')}</div>` : ''}
+        </div>
+        <div class="review-item" style="grid-column:1/-1;">
+            <div class="r-label">Technologies</div>
+            <div class="review-tags">${tagHTML}</div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">GitHub Repo</div>
+            <div class="r-value ${!document.getElementById('projGithub').value?'empty':''}" style="font-size:12px; word-break:break-all;">${github}</div>
+        </div>
+        <div class="review-item">
+            <div class="r-label">Live Demo</div>
+            <div class="r-value ${!document.getElementById('projDemo').value?'empty':''}" style="font-size:12px; word-break:break-all;">${demo}</div>
+        </div>
+    `;
+}
+
+// ─── TYPE → ICON MAP ───
+const TYPE_ICONS = {
+    'Web App':      { icon:'🌐', type:'Web App' },
+    'Mobile App':   { icon:'📱', type:'Mobile App' },
+    'AI / ML':      { icon:'🤖', type:'AI / ML' },
+    'Desktop':      { icon:'🖥️', type:'Desktop' },
+    'IoT':          { icon:'📡', type:'IoT' },
+    'Data Science': { icon:'📊', type:'Data Science' },
+    'Cybersecurity':{ icon:'🔐', type:'Cybersecurity' },
+    'Other':        { icon:'⚙️', type:'Other' }
+};
+
+// ─── CREATE PROJECT ───
+let _newProjectId = null;
+
+function createProject() {
+    const btn = document.getElementById('createBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Creating...';
+
+    setTimeout(() => {
+        // ── collect all form data ──
+        const title      = document.getElementById('projTitle').value.trim()    || 'Untitled Project';
+        const desc       = document.getElementById('projDesc').value.trim()     || '';
+        const typeVal    = document.querySelector('input[name="projType"]:checked')?.value || 'Other';
+        const dept       = document.getElementById('projDept').value            || '';
+        const year       = document.getElementById('projYear').value            || '';
+        const sem        = document.getElementById('projSem').value             || '';
+        const course     = document.getElementById('projCourse').value.trim()   || '';
+        const guide      = document.getElementById('projGuide').value.trim()    || '';
+        const team       = document.getElementById('projTeam').value.trim()     || '';
+        const enrollment = document.getElementById('projEnrollment').value.trim() || '';
+        const rollNo     = document.getElementById('projRollNo').value.trim() || '';
+        const destination = 'global';
+        const teamMembers = getTeamMembers();
+        const startDate  = document.getElementById('projStart').value.trim()    || '';
+        const github     = document.getElementById('projGithub').value.trim()   || '';
+        const demo       = document.getElementById('projDemo').value.trim()     || '';
+        const visibility = document.querySelector('input[name="visibility"]:checked')?.value || 'public';
+
+        const typeInfo   = TYPE_ICONS[typeVal] || { icon:'📁', type:typeVal };
+
+        // team members as array
+        const teamArr = teamMembers.length ? teamMembers : (team ? team.split(',').map(s => s.trim()).filter(Boolean) : []);
+
+        // build project object matching upload.html schema
+        const projectId = 'proj_' + Date.now();
+        _newProjectId = projectId;
+
+      const newProject = {
+
+            id: projectId,
+
+            title: title,
+
+            desc: desc,
+
+            category: typeVal,
+
+            type: typeInfo.type,
+
+            typeIcon: typeInfo.icon,
+
+
+            /* Academic */
+
+            dept: dept,
+
+            year: year,
+
+            sem: sem,
+
+            enrollmentNo: enrollment,
+
+            rollNo: rollNo,
+
+            course: course,
+
+            guide: guide,
+
+            team: teamArr,
+
+            destination: destination,
+
+            submissionType: destination === 'global' ? 'Global' : 'Faculty',
+
+            startDate: startDate,
+
+
+            /* Technology */
+
+            tech: [...tags],
+
+            repo: github,
+
+            demo: demo,
+
+
+            /* Visibility */
+
+            visibility:
+                visibility.charAt(0).toUpperCase() +
+                visibility.slice(1),
+
+
+            /* Project Status */
+
+            status: 'Draft',
+
+            completion: 10,
+
+            deadline: '',
+
+
+            /* Metadata */
+
+            createdAt: Date.now(),
+
+            owner: 'AJ'
+
+        };
+
+
+        // ── save to vaultProjects ──
+        const existing = JSON.parse(localStorage.getItem('vaultProjects') || '[]');
+        existing.unshift(newProject);  // newest first
+        localStorage.setItem('vaultProjects', JSON.stringify(existing));
+
+        // ── update success overlay dynamically with the exact title ──
+        const msgEl = document.getElementById('successMsg');
+        if (msgEl) {
+            msgEl.innerHTML = `&ldquo;${title}&rdquo; has been created and saved. Head to the workspace to upload files, add a live demo, screenshots, documentation, and submit to faculty.`;
+        }
+
+        document.getElementById('successOverlay').classList.add('show');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Create Project Repository';
+    }, 1400);
+}
+
+function goToWorkspace() {
+    if (_newProjectId) {
+        window.location.href = 'project_workspace.html?id=' + _newProjectId + '&mode=owner';
+    } else {
+        window.location.href = 'project_workspace.html';
+    }
+}
+
+// ─── TOAST ───
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    const m = document.getElementById('toastMsg');
+    m.textContent = msg;
+    t.style.borderColor = isError ? 'rgba(255,77,109,.35)' : 'rgba(59,225,161,.35)';
+    t.style.color = isError ? 'var(--red)' : 'var(--green)';
+    t.querySelector('i').className = isError ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+}
+</script>
+
+</body>
+</html>

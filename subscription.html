@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Select Subscription — ProjectHub</title><link rel="stylesheet" href="css/public.css"></head><body><div class="grid-bg"></div><main class="form-page"><div class="container"><div class="form-head"><div class="tag">Step 3 of 4</div><h1>Select Your Subscription</h1><p>Choose the subscription period. Prices can be configured later.</p></div><div class="steps"><div class="step active"><div class="step-dot">✓</div>College</div><div class="step active"><div class="step-dot">✓</div>Admin</div><div class="step active"><div class="step-dot">3</div>Plan</div><div class="step"><div class="step-dot">4</div>Payment</div></div><div class="plans"><div class="card plan" data-years="1" data-plan="1 Year" onclick="selectPlan(this)"><span class="badge cyan">1 YEAR</span><h2>Annual Academic</h2><div class="price">₹ Configure</div><small style="color:var(--muted)">Full platform access</small><ul><li>✓ Complete College Tenant</li><li>✓ Student & Faculty Accounts</li><li>✓ Project Management</li><li>✓ AI Features</li><li>✓ GitHub Integration</li><li>✓ Standard Support</li></ul><button class="btn outline" style="width:100%">Select Plan</button></div><div class="card plan" data-years="5" data-plan="5 Years" onclick="selectPlan(this)"><span class="badge purple">MOST POPULAR</span><h2>Campus Excellence</h2><div class="price">₹ Configure</div><small style="color:var(--muted)">Multi-year institution plan</small><ul><li>✓ Everything in 1-Year</li><li>✓ Multi-Year Rate</li><li>✓ Priority AI Processing</li><li>✓ Custom Branding</li><li>✓ Advanced Analytics</li><li>✓ Priority Support</li></ul><button class="btn primary" style="width:100%">Select Plan</button></div><div class="card plan" data-years="10" data-plan="10 Years" onclick="selectPlan(this)"><span class="badge yellow">10 YEARS</span><h2>University Enterprise</h2><div class="price">₹ Configure</div><small style="color:var(--muted)">Long-term institutional value</small><ul><li>✓ Everything in 5-Year</li><li>✓ Long-Term Stability</li><li>✓ API Integrations</li><li>✓ Enterprise SLA</li><li>✓ Dedicated Backups</li><li>✓ Long-Term Support</li></ul><button class="btn outline" style="width:100%">Select Plan</button></div></div><div class="form-actions"><a class="btn outline" href="admin-info.html">← Back</a><button id="continueBtn" class="btn primary" disabled onclick="location.href='payment.html'">Continue to Payment →</button></div></div></main><script src="js/public.js"></script><script>
+let selected=null;
+function applyConfiguredSubscriptionPlans(){
+  try {
+    const saved=JSON.parse(localStorage.getItem('projecthub_plan_config_v1')||'null');
+    if(!saved||!saved.plans)return;
+    const order=[['Basic',1],['Standard',5],['Premium',10]];
+    document.querySelectorAll('.plan').forEach((card,index)=>{
+      const pair=order.find(x=>String(x[1])===String(card.dataset.years));
+      if(!pair)return;
+      const plan=saved.plans[pair[0]];
+      if(!plan)return;
+      const badge=card.querySelector('.badge');
+      const title=card.querySelector('h2');
+      const price=card.querySelector('.price');
+      const list=card.querySelector('ul');
+      const small=card.querySelector('small');
+      const button=card.querySelector('button');
+      if(badge&&plan.badge)badge.textContent=plan.badge;
+      if(title&&plan.name)title.textContent=plan.name;
+      if(price)price.textContent='₹ '+(plan.price||'Configure')+(plan.duration?' '+plan.duration:'');
+      if(list&&Array.isArray(plan.features))list.innerHTML=plan.features.map(f=>'<li>✓ '+escapePlanText(f)+'</li>').join('');
+      if(button&&plan.button)button.textContent=plan.button;
+      card.dataset.plan=pair[1]+' '+(pair[1]===1?'Year':'Years');
+      if(small&&saved.sectionDescription)small.textContent=saved.sectionDescription;
+    });
+    const heading=document.querySelector('.form-head h1');
+    const description=document.querySelector('.form-head p');
+    if(heading&&saved.sectionTitle)heading.textContent=saved.sectionTitle;
+    if(description&&saved.sectionDescription)description.textContent=saved.sectionDescription;
+  } catch(error) { /* Keep the default subscription cards if no saved plan data is available. */ }
+}
+function escapePlanText(value){return String(value??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+applyConfiguredSubscriptionPlans();
+const hint=localStorage.getItem('projecthub_selected_plan_hint');
+if(hint){const c=document.querySelector('.plan[data-years="'+hint+'"]');if(c)selectPlan(c)}
+function selectPlan(c){document.querySelectorAll('.plan').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');selected={plan:c.dataset.plan,years:Number(c.dataset.years)};setJSON('projecthub_plan',selected);document.getElementById('continueBtn').disabled=false}
+</script></body></html>

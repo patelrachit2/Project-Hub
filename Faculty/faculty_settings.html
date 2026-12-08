@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectHub - Faculty Settings</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; }
+:root {
+    --bg: #050811; --sidebar: rgba(6, 10, 22, 0.95); --card-bg: rgba(18, 25, 48, 0.65);
+    --border: rgba(255, 255, 255, 0.08); --border-hover: rgba(56, 189, 248, 0.25);
+    --text: #f1f5f9; --muted: #8b9bb4;
+    --cyan: #38bdf8; --purple: #8b5cf6; --green: #34d399; --red: #fb7185;
+}
+body {
+    min-height: 100vh; color: var(--text);
+    background: radial-gradient(circle at 10% 15%, rgba(14,116,144,.12), transparent 35%), radial-gradient(circle at 90% 10%, rgba(124,58,237,.12), transparent 35%), radial-gradient(circle at 50% 95%, rgba(30,27,75,.2), transparent 40%), linear-gradient(135deg, #030712, #0a1128);
+    overflow-x: hidden;
+}
+.bg-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px); background-size: 40px 40px; }
+.glow { position: fixed; width: 400px; height: 400px; border-radius: 50%; filter: blur(150px); pointer-events: none; z-index: 0; }
+.glow.one { background: rgba(56,189,248,.08); top: 10%; left: 15%; }
+.glow.two { background: rgba(139,92,246,.1); right: 10%; bottom: 10%; }
+
+.app { position: relative; z-index: 2; display: flex; min-height: 100vh; }
+.sidebar { width: 260px; min-height: 100vh; position: fixed; left: 0; top: 0; bottom: 0; background: var(--sidebar); backdrop-filter: blur(20px); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; z-index: 100; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 24px; border-bottom: 1px solid var(--border); }
+.logo { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,.2); box-shadow: 0 0 15px rgba(56,189,248,.2); }
+.brand-name { font-size: 18px; font-weight: 700; color: white; letter-spacing: -0.3px; }
+.brand-name span { color: var(--cyan); }
+
+.profile-sidebar-box { margin: 18px 0; padding: 10px 12px; background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 10px; }
+.profile-top { display: flex; align-items: center; gap: 10px; }
+.avatar-small { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#6366f1,#a855f7); font-weight: 600; font-size: 13px; color: white; border: 1px solid rgba(255,255,255,0.2); }
+.profile-name-s { font-size: 13px; font-weight: 600; color: white; }
+.profile-role-s { font-size: 11px; color: var(--cyan); }
+
+.nav-title { color: #64748b; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 16px 10px 8px; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav a { color: #94a3b8; text-decoration: none; padding: 10px 12px; border-radius: 8px; display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 500; transition: all 0.2s ease; }
+.nav a:hover { color: white; background: rgba(255,255,255,.04); }
+.nav a.active { color: white; background: linear-gradient(90deg, rgba(99,102,241,.18), rgba(56,189,248,.08)); border: 1px solid rgba(99,102,241,.25); }
+.nav-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.main { width: calc(100% - 260px); margin-left: 260px; }
+.topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: rgba(5,8,17,.7); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+.topbar-title { font-weight: 500; color: var(--muted); font-size: 13.5px; }
+
+.content { padding: 36px 40px; max-width: 1400px; margin: auto; }
+.welcome { margin-bottom: 24px; }
+.welcome h1 { font-size: 24px; font-weight: 600; color: white; letter-spacing: -0.5px; }
+.welcome p { margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+
+/* Settings Layout Grid */
+.settings-container { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: start; }
+
+/* Settings Navigation Sidebar */
+.settings-menu { background: rgba(10, 16, 34, 0.8); border: 1px solid var(--border); border-radius: 14px; padding: 12px; backdrop-filter: blur(20px); }
+.settings-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; background: transparent; border: none; border-radius: 8px; color: var(--muted); font-size: 13.5px; font-weight: 500; cursor: pointer; text-align: left; transition: 0.2s; }
+.settings-menu-item:hover { color: white; background: rgba(255,255,255,.04); }
+.settings-menu-item.active { color: white; background: linear-gradient(135deg, rgba(99,102,241,.2), rgba(56,189,248,.1)); border: 1px solid rgba(56,189,248,.2); }
+.settings-menu-item.danger { color: var(--red); }
+.settings-menu-item.danger:hover { background: rgba(251,113,133,.08); }
+
+/* Settings Panel Content Area */
+.settings-panel { display: none; background: rgba(10, 16, 34, 0.85); border: 1px solid var(--border); border-radius: 16px; padding: 32px; backdrop-filter: blur(25px); box-shadow: 0 20px 40px rgba(0,0,0,.3); }
+.settings-panel.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.panel-title { font-size: 18px; font-weight: 600; color: white; margin-bottom: 6px; }
+.panel-desc { font-size: 13px; color: var(--muted); margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+
+.form-group { margin-bottom: 20px; display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-control { background: rgba(3, 7, 18, 0.7); border: 1px solid var(--border); color: white; padding: 10px 14px; border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+.form-control:focus { border-color: var(--cyan); }
+.form-control:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Toggle Switches */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info h4 { font-size: 14px; font-weight: 600; color: white; }
+.toggle-info p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: rgba(255,255,255,.1); transition: .3s; border-radius: 24px; border: 1px solid var(--border); cursor: pointer; }
+.slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; transition: .3s; border-radius: 50%; }
+input:checked + .slider { background: var(--cyan); border-color: var(--cyan); }
+input:checked + .slider:before { transform: translateX(20px); background: #030712; }
+
+/* Action Buttons */
+.action-btn { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; padding: 9px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(99,102,241,0.25); transition: 0.2s; margin-top: 10px; }
+.action-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.action-btn.danger-btn { background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 4px 12px rgba(244,63,94,0.3); }
+
+/* Sessions List */
+.session-item { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: rgba(3,7,18,0.4); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; }
+.session-info h5 { font-size: 13.5px; font-weight: 600; color: white; }
+.session-info p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.session-badge { font-size: 11px; font-weight: 600; color: var(--green); background: rgba(52,211,153,.1); padding: 2px 8px; border-radius: 4px; }
+
+/* Toast */
+#toast { position: fixed; bottom: 30px; right: 30px; background: rgba(10, 16, 34, 0.95); border: 1px solid rgba(52, 211, 153, 0.3); color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; z-index: 2000; border-left: 4px solid var(--green); backdrop-filter: blur(10px); }
+</style>
+<style id="dashboard-shared-theme">
+
+/* Dashboard-matched shared theme; existing page content and scripts preserved */
+:root {
+    --bg: #060a16;
+    --sidebar: rgba(8, 13, 28, 0.92);
+    --card-bg: rgba(23, 31, 58, 0.75);
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #9ba5bd;
+    --cyan: #2ce0ff;
+    --purple: #7c3cff;
+    --pink: #c026ff;
+    --red: #ff4d6d;
+    --green: #3be1a1;
+    --yellow: #ffc34d;
+}
+body {
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(0,190,255,.14), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(150,40,255,.18), transparent 32%),
+        radial-gradient(circle at 60% 90%, rgba(90,20,190,.15), transparent 35%),
+        linear-gradient(135deg,#050914,#0b1228,#160b2d);
+    overflow-x: hidden;
+}
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(130px);
+    pointer-events: none;
+}
+.glow.one {
+    background: rgba(0,210,255,.12);
+    top: 5%;
+    left: 12%;
+}
+.glow.two {
+    background: rgba(160,40,255,.15);
+    right: 5%;
+    bottom: 5%;
+}
+.app {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 100vh;
+}
+.sidebar {
+    width: 255px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(8,13,28,.88);
+    backdrop-filter: blur(25px);
+    border-right: 1px solid rgba(255,255,255,.1);
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 28px;
+}
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: 0 0 20px rgba(44,224,255,.25);
+}
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+}
+.brand-name span {
+    color: var(--cyan);
+}
+.profile {
+    padding: 15px;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+}
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(150,40,255,.35);
+    flex-shrink: 0;
+}
+.profile-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+.profile-role {
+    font-size: 11px;
+    color: var(--cyan);
+    margin-top: 4px;
+}
+.nav-title {
+    color: #65708a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 12px 10px;
+}
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.nav a {
+    color: #929bb1;
+    text-decoration: none;
+    padding: 12px 13px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    transition: .25s;
+}
+.nav a:hover {
+    color: white;
+    background: rgba(255,255,255,.06);
+}
+.nav a.active {
+    color: white;
+    background: linear-gradient(90deg, rgba(86,45,255,.25), rgba(40,210,255,.08));
+    border: 1px solid rgba(80,110,255,.2);
+}
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+</style>
+
+<style id="unified-faculty-theme">
+:root{--bg:#060a16;--sidebar:rgba(8,13,28,.92);--card-bg:rgba(23,31,58,.75);--border:rgba(255,255,255,.1);--text:#f8fafc;--muted:#9ba5bd;--cyan:#2ce0ff;--purple:#7c3cff;--pink:#c026ff;--red:#ff4d6d;--green:#3be1a1;--yellow:#ffc34d}
+body{color:var(--text)!important;background:radial-gradient(circle at 15% 20%,rgba(0,190,255,.14),transparent 30%),radial-gradient(circle at 85% 15%,rgba(150,40,255,.18),transparent 32%),radial-gradient(circle at 60% 90%,rgba(90,20,190,.15),transparent 35%),linear-gradient(135deg,#050914,#0b1228,#160b2d)!important; font-family:Arial,Helvetica,sans-serif!important}
+.sidebar{width:255px!important;min-height:100vh!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;background:rgba(8,13,28,.92)!important;backdrop-filter:blur(25px)!important;border-right:1px solid rgba(255,255,255,.1)!important;padding:25px 18px!important;display:flex!important;flex-direction:column!important;z-index:100!important;overflow-y:auto!important;box-sizing:border-box!important}
+.sidebar .brand{display:flex!important;align-items:center!important;gap:12px!important;padding:5px 10px 28px!important}
+.sidebar .logo{width:42px!important;height:42px!important;border-radius:12px!important;object-fit:cover!important;flex-shrink:0}
+.sidebar .profile{padding:15px!important;margin-bottom:25px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important}
+.sidebar .profile-top{display:flex!important;align-items:center!important;gap:12px!important}
+.sidebar .nav-title{font-size:11px!important;letter-spacing:1.5px!important;text-transform:uppercase!important;color:#7f8ba8!important;padding:0 12px!important;margin:10px 0 12px!important}
+.sidebar .nav{display:flex!important;flex-direction:column!important;gap:7px!important}
+.sidebar .nav a{display:flex!important;align-items:center!important;gap:13px!important;min-height:44px!important;padding:12px 14px!important;border-radius:11px!important;color:#9ba5bd!important;text-decoration:none!important;white-space:nowrap!important;box-sizing:border-box!important}
+.sidebar .nav a:hover,.sidebar .nav a.active{color:#f8fafc!important;background:linear-gradient(100deg,rgba(44,224,255,.14),rgba(124,60,255,.16))!important}
+.sidebar .nav a.active{border:1px solid rgba(44,224,255,.18)!important}
+.sidebar .nav-icon{width:20px!important;height:20px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex-shrink:0!important}
+.sidebar .nav-icon svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.sidebar .sidebar-bottom{margin-top:auto!important;padding-top:18px!important}
+.main{margin-left:255px!important;width:calc(100% - 255px)!important;min-width:0!important}
+@media(max-width:900px){.sidebar{width:230px!important}.main{margin-left:230px!important;width:calc(100% - 230px)!important}}
+</style>
+
+
+<style id="simple-card-theme-fix">
+/* Simple card style: remove rotating reflection/glow from cards */
+.sweep-card::before { display: none !important; content: none !important; animation: none !important; }
+.sweep-card { background: rgba(255,255,255,0.08) !important; box-shadow: 0 8px 24px rgba(0,0,0,0.18) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
+.sweep-inner { background: rgba(10,16,34,0.92) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+</style>
+
+<!-- Unified fixed sidebar: consistent across all faculty pages -->
+<style id="unified-fixed-sidebar">
+.sidebar {
+  position: fixed !important;
+  left: 0 !important; top: 0 !important; bottom: 0 !important;
+  width: 260px !important; min-width: 260px !important; max-width: 260px !important;
+  height: 100vh !important; min-height: 100vh !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+  flex-shrink: 0 !important; z-index: 1000 !important;
+  scrollbar-gutter: stable;
+}
+.sidebar * { box-sizing: border-box; }
+@media (max-width: 760px) {
+  .sidebar { width: 240px !important; min-width: 240px !important; max-width: 240px !important; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<div class="app">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+    <div class="brand">
+        <img src="LOGO.jpeg" class="logo" alt="ProjectHub">
+        <div class="brand-name">Project<span>Hub</span></div>
+    </div>
+
+    <div class="profile">
+        <div class="profile-top">
+            <div class="avatar" id="sidebarAvatar">DR</div>
+            <div>
+                <div class="profile-name" id="sidebarName">Dr. R. Sharma</div>
+                <div class="profile-role" id="sidebarRole">Faculty Panel</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-title">Workspace</div>
+
+    <nav class="nav">
+        <a href="faculty_dashboard.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+            <span>Dashboard</span>
+        </a>
+        <a href="projects.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            <span>Projects</span>
+        </a>
+        <a href="deadline.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <span>Deadlines</span>
+        </a>
+        <a href="faculty_notice.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            <span>Notice</span>
+        </a>
+        <!-- Account Section -->
+    <div class="sidebar-bottom">
+        <div class="nav-title" style="padding-top: 0; margin-top: 0;">Account</div>
+        <nav class="nav">
+        <a href="faculty_profile.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+            <span>Profile</span>
+        </a>
+        <a href="faculty_settings.html" class="active">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <nav class="nav">
+            <a href="#" onclick="handleLogout(); return false;">
+                <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </div>
+</aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-title">Faculty Settings Management</div>
+            <div class="profile-top">
+                <div class="avatar-small">DR</div>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="welcome">
+                <h1>Settings</h1>
+                <p>Manage your account parameters, notification preferences, reminders, and security.</p>
+            </div>
+
+            <!-- SETTINGS LAYOUT -->
+            <div class="settings-container">
+                
+                <!-- Left Menu Links -->
+                <div class="settings-menu">
+                    <button class="settings-menu-item active" onclick="switchTab('account', this)">👤 Account Settings</button>
+                    <button class="settings-menu-item" onclick="switchTab('notifications', this)">🔔 Notification Settings</button>
+                    <button class="settings-menu-item" onclick="switchTab('reminders', this)">⏰ Reminder Settings</button>
+                    <button class="settings-menu-item" onclick="switchTab('appearance', this)">🎨 Appearance</button>
+                    <button class="settings-menu-item" onclick="switchTab('security', this)">🔐 Security</button>
+                    <button class="settings-menu-item danger" onclick="switchTab('danger', this)">⚠️ Danger Zone</button>
+                </div>
+
+                <!-- Right Content Panels -->
+                <div>
+                    <!-- 1. Account Settings -->
+                    <div id="account" class="settings-panel active">
+                        <h2 class="panel-title">Account Settings</h2>
+                        <p class="panel-desc">View your system-managed account info and update communication channels.</p>
+                        
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" class="form-control" value="r.sharma@college.edu">
+                        </div>
+                        <div class="form-group">
+                            <label>Faculty ID (Admin Managed)</label>
+                            <input type="text" class="form-control" value="FAC-1024" disabled>
+                        </div>
+                        <button class="action-btn" onclick="showToast('Account details updated successfully!')">Save Changes</button>
+                    </div>
+
+                    <!-- 2. Notification Settings -->
+                    <div id="notifications" class="settings-panel">
+                        <h2 class="panel-title">Notification Preferences</h2>
+                        <p class="panel-desc">Choose which activities trigger alerts and notifications.</p>
+
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Project Submission</h4>
+                                <p>Receive alerts when students upload new projects.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Review Submission</h4>
+                                <p>Get notified when reviews are logged.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Student Changes</h4>
+                                <p>Alerts on group modification or member additions.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Resubmission</h4>
+                                <p>Notify when a project is resubmitted for evaluation.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Admin Announcements</h4>
+                                <p>Important broadcast notices from college administration.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                        <button class="action-btn" onclick="showToast('Notification settings saved!')">Update Preferences</button>
+                    </div>
+
+                    <!-- 3. Reminder Settings -->
+                    <div id="reminders" class="settings-panel">
+                        <h2 class="panel-title">Reminder Settings</h2>
+                        <p class="panel-desc">Configure automated alerts and timing intervals for project evaluations.</p>
+
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Automatic Deadline Reminders</h4>
+                                <p>System automatically triggers alerts for due milestones.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>Reminder Timing</label>
+                            <select class="form-control">
+                                <option>24 Hours Before Deadline</option>
+                                <option selected>48 Hours Before Deadline</option>
+                                <option>1 Week Before Deadline</option>
+                            </select>
+                        </div>
+
+                        <div class="toggle-row">
+                            <div class="toggle-info">
+                                <h4>Deadline Approaching Alert</h4>
+                                <p>Pop-up banner notification on dashboard when due date is near.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+                        <button class="action-btn" onclick="showToast('Reminder parameters saved!')">Save Preferences</button>
+                    </div>
+
+                    <!-- 4. Appearance -->
+                    <div id="appearance" class="settings-panel">
+                        <h2 class="panel-title">Appearance Settings</h2>
+                        <p class="panel-desc">Customize interface theme, sidebar behavior, and display density.</p>
+
+                        <div class="form-group">
+                            <label>Theme</label>
+                            <select class="form-control">
+                                <option selected>Deep Cosmic Dark (Default)</option>
+                                <option>Midnight Blue</option>
+                                <option>High Contrast Dark</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Sidebar Style</label>
+                            <select class="form-control">
+                                <option selected>Expanded with Glassmorphism</option>
+                                <option>Compact Collapsed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Layout Density</label>
+                            <select class="form-control">
+                                <option selected>Comfortable (Default)</option>
+                                <option>Compact / Dense</option>
+                            </select>
+                        </div>
+                        <button class="action-btn" onclick="showToast('Appearance settings applied!')">Apply Settings</button>
+                    </div>
+
+                    <!-- 5. Security -->
+                    <div id="security" class="settings-panel">
+                        <h2 class="panel-title">Security Settings</h2>
+                        <p class="panel-desc">Manage your password, 2FA, and active login sessions.</p>
+
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" class="form-control" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" class="form-control" placeholder="••••••••">
+                        </div>
+                        <button class="action-btn" onclick="showToast('Password updated successfully!')" style="margin-bottom: 25px;">Change Password</button>
+
+                        <div class="toggle-row" style="margin-bottom: 20px;">
+                            <div class="toggle-info">
+                                <h4>Two-Factor Authentication (2FA)</h4>
+                                <p>Secure your account with OTP email verification.</p>
+                            </div>
+                            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+                        </div>
+
+                        <label style="font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; display: block; margin-bottom: 10px;">Active Sessions</label>
+                        <div class="session-item">
+                            <div class="session-info">
+                                <h5>Chrome on Windows (Current)</h5>
+                                <p>Ahmedabad, India • IP: 152.57.x.x</p>
+                            </div>
+                            <span class="session-badge">Active Now</span>
+                        </div>
+                        <button class="action-btn danger-btn" onclick="showToast('Logged out from all other devices!')">Logout All Devices</button>
+                    </div>
+
+                    <!-- 6. Danger Zone -->
+                    <div id="danger" class="settings-panel">
+                        <h2 class="panel-title" style="color: var(--red);">Danger Zone</h2>
+                        <p class="panel-desc">Critical account operations with irreversible consequences.</p>
+
+                        <div style="background: rgba(244,63,94,0.05); border: 1px solid rgba(244,63,94,0.2); padding: 18px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <h4 style="font-size: 14px; font-weight: 600; color: white;">Deactivate Faculty Account</h4>
+                                <p style="font-size: 12px; color: var(--muted); margin-top: 2px;">Temporarily suspend your faculty portal access.</p>
+                            </div>
+                            <button class="action-btn danger-btn" onclick="alert('Account deactivation requested.')">Deactivate</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="footer" style="text-align: center; color: var(--muted); font-size: 11px; margin: 30px 0 10px;">© ProjectHub • Faculty Panel</div>
+        </section>
+    </main>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast">Settings Saved Successfully!</div>
+
+<script>
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.settings-panel').forEach(panel => {
+            panel.classList.remove('active');
+        });
+        document.querySelectorAll('.settings-menu-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.innerText = message;
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>

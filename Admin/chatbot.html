@@ -1,0 +1,1246 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>ProjectHub - AI Chatbot</title>
+
+    <!-- KEEP YOUR ORIGINAL PROJECTHUB THEME -->
+    <link rel="stylesheet" href="admin.css">
+
+    <style>
+        /* =====================================================
+           CHATBOT PAGE ONLY
+           Does NOT change the existing ProjectHub theme.
+           All colors/theme come from admin.css.
+           ===================================================== */
+
+        .chatbot-switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 16px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .chatbot-switch-info h3 {
+            margin: 0 0 5px;
+        }
+
+        .chatbot-switch-info p {
+            margin: 0;
+            font-size: 13px;
+            opacity: .7;
+        }
+
+        .switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            display: none;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, .15);
+            transition: .25s;
+        }
+
+        .slider:before {
+            content: "";
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 3px;
+            top: 3px;
+            border-radius: 50%;
+            background: #fff;
+            transition: .25s;
+        }
+
+        .switch input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        .capability-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .capability-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .capability-item input {
+            width: 17px;
+            height: 17px;
+        }
+
+        .question-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .question-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-item input {
+            flex: 1;
+        }
+
+        .remove-question {
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 5px 8px;
+        }
+
+        .add-question-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .add-question-row input {
+            flex: 1;
+        }
+
+        .chat-preview {
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid rgba(255,255,255,.08);
+            min-height: 180px;
+        }
+
+        .chat-preview-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .chat-bot-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            border: 1px solid rgba(255,255,255,.1);
+        }
+
+        .chat-message {
+            padding: 13px 15px;
+            border-radius: 12px;
+            border-top-left-radius: 4px;
+            border: 1px solid rgba(255,255,255,.08);
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .preview-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .preview-question {
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 20px;
+            padding: 7px 11px;
+            font-size: 12px;
+        }
+
+        .status-text {
+            font-size: 13px;
+            margin-top: 8px;
+            opacity: .75;
+        }
+
+        @media(max-width:700px) {
+            .capability-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .add-question-row {
+                flex-direction: column;
+            }
+
+            .question-item {
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+
+    <div class="app">
+
+        <!-- =====================================================
+             SIDEBAR - EXACT ORIGINAL PROJECTHUB STRUCTURE
+             ===================================================== -->
+        <aside class="sidebar">
+
+            <div>
+
+                <div class="brand">
+                    <img src="LOGO.jpeg" class="logo">
+                    <div class="brand-name">
+                        Project<span>Hub</span>
+                    </div>
+                </div>
+
+                <div class="profile">
+                    <div class="profile-top">
+
+                        <div class="avatar">
+                            AD
+                        </div>
+
+                        <div>
+                            <div class="profile-name" data-admin-name>
+                                College Admin
+                            </div>
+
+                            <div class="profile-role">
+                                College Admin
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="nav-title">
+                    Management
+                </div>
+
+                <nav class="nav">
+
+                    <a href="dashboard.html">
+                        <span class="nav-icon">⌂</span>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="people.html">
+                        <span class="nav-icon">👥</span>
+                        <span>People Management</span>
+                    </a>
+
+                    <a href="academic.html">
+                        <span class="nav-icon">▦</span>
+                        <span>Academic Structure</span>
+                    </a>
+
+                    <a href="projects.html">
+                        <span class="nav-icon">▣</span>
+                        <span>Project Management</span>
+                    </a>
+
+                    <a href="chatbot.html" class="active">
+                        <span class="nav-icon">🤖</span>
+                        <span>AI Chatbot</span>
+                    </a>
+
+                    <a href="announcements.html">
+                        <span class="nav-icon">📢</span>
+                        <span>Announcements</span>
+                    </a>
+
+                    <a href="reports.html">
+                        <span class="nav-icon">▤</span>
+                        <span>Reports</span>
+                    </a>
+
+                    <a href="settings.html">
+                        <span class="nav-icon">⚙</span>
+                        <span>Settings</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <nav class="nav">
+
+                    <a href="login.html" data-logout>
+                        <span class="nav-icon">⇥</span>
+                        <span>Logout</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =====================================================
+             MAIN CONTENT
+             ===================================================== -->
+        <main class="main">
+
+            <header class="topbar">
+
+                <button class="mobile-menu" onclick="toggleMenu()">
+                    ☰
+                </button>
+
+                <div class="topbar-title">
+                    AI Chatbot
+                </div>
+
+                <div class="top-actions">
+                    <a href="settings.html" class="top-avatar">
+                        AD
+                    </a>
+                </div>
+
+            </header>
+
+
+            <section class="content">
+
+                <!-- PAGE HEADER -->
+                <div class="page-head">
+
+                    <div>
+
+                        <h1>
+                            AI Chatbot
+                        </h1>
+
+                        <p>
+                            Configure the chatbot available to students within this college.
+                        </p>
+
+                    </div>
+
+                    <button class="btn primary" onclick="saveChat()">
+                        Save Configuration
+                    </button>
+
+                </div>
+
+
+                <!-- =================================================
+                     CHATBOT STATUS
+                     ================================================= -->
+                <div class="panel">
+
+                    <div class="chatbot-switch-row">
+
+                        <div class="chatbot-switch-info">
+
+                            <h3>
+                                Enable AI Chatbot
+                            </h3>
+
+                            <p>
+                                Allow students to use the ProjectHub AI Assistant.
+                            </p>
+
+                            <div class="status-text" id="statusText">
+                                Chatbot is enabled.
+                            </div>
+
+                        </div>
+
+                        <label class="switch">
+
+                            <input
+                                type="checkbox"
+                                id="chatActive"
+                                checked
+                            >
+
+                            <span class="slider"></span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     BASIC CONFIGURATION
+                     ================================================= -->
+                <div class="panel">
+
+                    <h3>
+                        Basic Configuration
+                    </h3>
+
+                    <p class="panel-sub">
+                        Configure the chatbot name and the message students see when they open it.
+                    </p>
+
+                    <form id="chat" class="form-grid">
+
+                        <div class="form-group">
+
+                            <label>
+                                Chatbot Name
+                            </label>
+
+                            <input
+                                class="input"
+                                name="name"
+                                placeholder="ProjectHub Assistant"
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>
+                                Welcome Message
+                            </label>
+
+                            <input
+                                class="input"
+                                name="welcome"
+                                placeholder="Hello! How can I help you?"
+                            >
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- =================================================
+                     CORE CAPABILITIES
+                     ================================================= -->
+                <div class="panel">
+
+                    <h3>
+                        Core Capabilities
+                    </h3>
+
+                    <p class="panel-sub">
+                        Select the types of assistance available to students.
+                    </p>
+
+                    <div class="capability-grid">
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="Project Ideas"
+                                class="capability"
+                            >
+                            <span>Project Ideas</span>
+                        </label>
+
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="README Generation"
+                                class="capability"
+                            >
+                            <span>README Generation</span>
+                        </label>
+
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="Documentation Help"
+                                class="capability"
+                            >
+                            <span>Documentation Help</span>
+                        </label>
+
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="Coding Guidance"
+                                class="capability"
+                            >
+                            <span>Coding Guidance</span>
+                        </label>
+
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="Debugging Support"
+                                class="capability"
+                            >
+                            <span>Debugging Support</span>
+                        </label>
+
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="GitHub Integration Help"
+                                class="capability"
+                            >
+                            <span>GitHub Integration Help</span>
+                        </label>
+
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="Academic Guidelines"
+                                class="capability"
+                            >
+                            <span>Academic Guidelines</span>
+                        </label>
+
+
+                        <label class="capability-item">
+                            <input
+                                type="checkbox"
+                                value="ProjectHub Navigation"
+                                class="capability"
+                            >
+                            <span>ProjectHub Navigation</span>
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     SUGGESTED QUESTIONS
+                     ================================================= -->
+                <div class="panel">
+
+                    <h3>
+                        Suggested Questions
+                    </h3>
+
+                    <p class="panel-sub">
+                        Questions students can quickly select inside the chatbot.
+                    </p>
+
+                    <div id="questionList" class="question-list">
+                    </div>
+
+                    <div class="add-question-row">
+
+                        <input
+                            class="input"
+                            id="newQuestion"
+                            placeholder="Enter a suggested question..."
+                        >
+
+                        <button
+                            type="button"
+                            class="btn"
+                            onclick="addQuestion()"
+                        >
+                            + Add Question
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     CUSTOM INSTRUCTIONS
+                     ================================================= -->
+                <div class="panel">
+
+                    <h3>
+                        Custom Instructions & College Rules
+                    </h3>
+
+                    <p class="panel-sub">
+                        Define how the AI assistant should behave for students.
+                    </p>
+
+                    <div class="form-grid">
+
+                        <div class="form-group full">
+
+                            <label>
+                                System Instructions
+                            </label>
+
+                            <textarea
+                                class="textarea"
+                                id="instructions"
+                                rows="6"
+                                placeholder="Enter instructions for the AI assistant..."
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="form-group full">
+
+                            <label>
+                                Allowed Topics
+                            </label>
+
+                            <textarea
+                                class="textarea"
+                                id="topics"
+                                rows="6"
+                                placeholder="Enter allowed topics, one per line..."
+                            ></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     PREVIEW
+                     ================================================= -->
+                <div class="panel">
+
+                    <h3>
+                        Preview
+                    </h3>
+
+                    <p class="panel-sub">
+                        Live preview of the chatbot that students will see.
+                    </p>
+
+                    <div class="chat-preview">
+
+                        <div class="chat-preview-header">
+
+                            <div class="chat-bot-icon">
+                                🤖
+                            </div>
+
+                            <div>
+
+                                <strong id="previewName">
+                                    ProjectHub Assistant
+                                </strong>
+
+                                <div class="status-text">
+                                    AI Academic Assistant
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="chat-message" id="previewMessage">
+                            Hello! Main aapka ProjectHub Assistant hoon.
+                        </div>
+
+
+                        <div
+                            class="preview-questions"
+                            id="previewQuestions"
+                        >
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     INFORMATION
+                     ================================================= -->
+                <div class="panel">
+
+                    <h3>
+                        Student Chatbot Guidelines
+                    </h3>
+
+                    <p class="panel-sub">
+                        The AI assistant is intended to support students with academic and project-related tasks.
+                    </p>
+
+                    <div class="notice">
+
+                        <b>Allowed:</b>
+
+                        <br>
+
+                        Project ideas, documentation, coding guidance,
+                        debugging support, README generation, academic
+                        guidelines and ProjectHub navigation.
+
+                        <br><br>
+
+                        <b>Restricted:</b>
+
+                        <br>
+
+                        The chatbot should not provide final evaluation
+                        marks, impersonate faculty, or make official
+                        academic decisions.
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <div id="toast" class="toast"></div>
+
+
+    <!-- KEEP ORIGINAL ADMIN JAVASCRIPT -->
+    <script src="admin.js"></script>
+
+
+    <script>
+
+        /* =========================================================
+           STORAGE
+           ========================================================= */
+
+        const CHAT_STORAGE_KEY = "projecthub_admin_chatbot";
+        const STUDENT_CHAT_KEY = "student_chatbot_config";
+
+
+        const defaultChat = {
+
+            isActive: true,
+
+            name: "ProjectHub Assistant",
+
+            welcome:
+                "Hello! Main aapka ProjectHub Assistant hoon. Project submission, deadlines ya academic help ke baare mein kuch bhi puchhein.",
+
+            capabilities: [
+
+                "Project Ideas",
+                "README Generation",
+                "Documentation Help",
+                "Coding Guidance",
+                "Debugging Support",
+                "GitHub Integration Help",
+                "Academic Guidelines",
+                "ProjectHub Navigation"
+
+            ],
+
+            questions: [
+
+                "How to upload project synopsis?",
+                "When is the final viva scheduled?",
+                "What is the minimum team member requirement?",
+                "How can I submit my project?",
+                "Where can I check my project status?"
+
+            ],
+
+            instructions:
+                "You are the ProjectHub academic assistant. Help students with project-related questions, submission procedures, academic guidelines and ProjectHub navigation. Do not provide final evaluation marks or impersonate faculty.",
+
+            topics:
+                "Project submission\nProject deadlines\nProject ideas\nDocumentation\nAcademic guidelines\nProjectHub navigation"
+
+        };
+
+
+        /* =========================================================
+           LOAD SAVED CONFIGURATION
+           ========================================================= */
+
+        function loadChat() {
+
+            let saved = null;
+
+            try {
+
+                saved = JSON.parse(
+                    localStorage.getItem(CHAT_STORAGE_KEY)
+                );
+
+            } catch (e) {
+
+                saved = null;
+
+            }
+
+
+            const config = {
+
+                ...defaultChat,
+
+                ...(saved || {})
+
+            };
+
+
+            document.getElementById("chatActive").checked =
+                config.isActive !== false;
+
+
+            document.querySelector(
+                '[name="name"]'
+            ).value = config.name || "";
+
+
+            document.querySelector(
+                '[name="welcome"]'
+            ).value = config.welcome || "";
+
+
+            document.getElementById("instructions").value =
+                config.instructions || "";
+
+
+            document.getElementById("topics").value =
+                config.topics || "";
+
+
+            document.querySelectorAll(".capability").forEach(
+                checkbox => {
+
+                    checkbox.checked =
+                        Array.isArray(config.capabilities) &&
+                        config.capabilities.includes(
+                            checkbox.value
+                        );
+
+                }
+            );
+
+
+            renderQuestions(config.questions || []);
+
+            updateStatus();
+
+            updatePreview();
+
+        }
+
+
+        /* =========================================================
+           QUESTIONS
+           ========================================================= */
+
+        let questions = [];
+
+
+        function renderQuestions(list) {
+
+            questions = Array.isArray(list)
+                ? [...list]
+                : [];
+
+
+            const container =
+                document.getElementById("questionList");
+
+
+            container.innerHTML = "";
+
+
+            questions.forEach((question, index) => {
+
+                const row =
+                    document.createElement("div");
+
+                row.className =
+                    "question-item";
+
+
+                const input =
+                    document.createElement("input");
+
+                input.className =
+                    "input";
+
+                input.value =
+                    question;
+
+
+                input.oninput = function () {
+
+                    questions[index] =
+                        this.value;
+
+                    updatePreview();
+
+                };
+
+
+                const remove =
+                    document.createElement("button");
+
+                remove.type =
+                    "button";
+
+                remove.className =
+                    "remove-question";
+
+                remove.innerHTML =
+                    "✕";
+
+                remove.title =
+                    "Remove question";
+
+
+                remove.onclick = function () {
+
+                    questions.splice(index, 1);
+
+                    renderQuestions(questions);
+
+                    updatePreview();
+
+                };
+
+
+                row.appendChild(input);
+
+                row.appendChild(remove);
+
+                container.appendChild(row);
+
+            });
+
+        }
+
+
+        function addQuestion() {
+
+            const input =
+                document.getElementById("newQuestion");
+
+
+            const question =
+                input.value.trim();
+
+
+            if (!question) {
+
+                return;
+
+            }
+
+
+            questions.push(question);
+
+
+            input.value = "";
+
+
+            renderQuestions(questions);
+
+            updatePreview();
+
+
+            input.focus();
+
+        }
+
+
+        document.getElementById("newQuestion")
+            .addEventListener(
+                "keydown",
+                function (event) {
+
+                    if (event.key === "Enter") {
+
+                        event.preventDefault();
+
+                        addQuestion();
+
+                    }
+
+                }
+            );
+
+
+        /* =========================================================
+           PREVIEW
+           ========================================================= */
+
+        function updatePreview() {
+
+            const name =
+                document.querySelector(
+                    '[name="name"]'
+                ).value;
+
+
+            const welcome =
+                document.querySelector(
+                    '[name="welcome"]'
+                ).value;
+
+
+            document.getElementById(
+                "previewName"
+            ).textContent =
+                name || "ProjectHub Assistant";
+
+
+            document.getElementById(
+                "previewMessage"
+            ).textContent =
+                welcome || "Hello! How can I help you?";
+
+
+            const previewQuestions =
+                document.getElementById(
+                    "previewQuestions"
+                );
+
+
+            previewQuestions.innerHTML = "";
+
+
+            questions.forEach(question => {
+
+                if (!question.trim()) {
+
+                    return;
+
+                }
+
+
+                const item =
+                    document.createElement("div");
+
+                item.className =
+                    "preview-question";
+
+                item.textContent =
+                    question;
+
+                previewQuestions.appendChild(item);
+
+            });
+
+        }
+
+
+        /* =========================================================
+           STATUS
+           ========================================================= */
+
+        function updateStatus() {
+
+            const active =
+                document.getElementById(
+                    "chatActive"
+                ).checked;
+
+
+            document.getElementById(
+                "statusText"
+            ).textContent = active
+
+                ? "Chatbot is enabled."
+
+                : "Chatbot is currently disabled.";
+
+        }
+
+
+        /* =========================================================
+           SAVE CONFIGURATION
+           ========================================================= */
+
+        function saveChat() {
+
+            const capabilities = [];
+
+
+            document.querySelectorAll(
+                ".capability:checked"
+            ).forEach(checkbox => {
+
+                capabilities.push(
+                    checkbox.value
+                );
+
+            });
+
+
+            const config = {
+
+                isActive:
+                    document.getElementById(
+                        "chatActive"
+                    ).checked,
+
+
+                name:
+                    document.querySelector(
+                        '[name="name"]'
+                    ).value.trim(),
+
+
+                welcome:
+                    document.querySelector(
+                        '[name="welcome"]'
+                    ).value.trim(),
+
+
+                capabilities:
+                    capabilities,
+
+
+                questions:
+                    questions.filter(
+                        q => q.trim() !== ""
+                    ),
+
+
+                instructions:
+                    document.getElementById(
+                        "instructions"
+                    ).value.trim(),
+
+
+                topics:
+                    document.getElementById(
+                        "topics"
+                    ).value.trim()
+
+            };
+
+
+            /* Save admin configuration */
+
+            localStorage.setItem(
+                CHAT_STORAGE_KEY,
+                JSON.stringify(config)
+            );
+
+
+            /* Sync configuration for student panel */
+
+            localStorage.setItem(
+                STUDENT_CHAT_KEY,
+                JSON.stringify(config)
+            );
+
+
+            updatePreview();
+
+            updateStatus();
+
+
+            if (typeof toast === "function") {
+
+                toast(
+                    "Chatbot settings saved and synced with Student Panel"
+                );
+
+            } else {
+
+                alert(
+                    "Chatbot settings saved successfully."
+                );
+
+            }
+
+        }
+
+
+        /* =========================================================
+           LIVE PREVIEW
+           ========================================================= */
+
+        document.getElementById("chat")
+            .addEventListener(
+                "input",
+                updatePreview
+            );
+
+
+        document.getElementById("instructions")
+            .addEventListener(
+                "input",
+                updatePreview
+            );
+
+
+        document.getElementById("topics")
+            .addEventListener(
+                "input",
+                updatePreview
+            );
+
+
+        document.querySelectorAll(
+            ".capability"
+        ).forEach(checkbox => {
+
+            checkbox.addEventListener(
+                "change",
+                updatePreview
+            );
+
+        });
+
+
+        document.getElementById("chatActive")
+            .addEventListener(
+                "change",
+                updateStatus
+            );
+
+
+        /* =========================================================
+           INITIAL LOAD
+           ========================================================= */
+
+        loadChat();
+
+    </script>
+
+</body>
+
+</html>
+```

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectHub - Faculty Profile Configuration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        :root {
+            --bg: #060a16;
+            --card-bg: rgba(23, 31, 58, 0.9);
+            --border: rgba(255, 255, 255, 0.12);
+            --text: #f8fafc;
+            --muted: #9ba5bd;
+            --cyan: #2ce0ff;
+            --purple: #7c3cff;
+            --pink: #c026ff;
+            --green: #3be1a1;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 15% 20%, rgba(0, 190, 255, 0.14), transparent 30%),
+                radial-gradient(circle at 85% 15%, rgba(150, 40, 255, 0.18), transparent 32%),
+                radial-gradient(circle at 60% 90%, rgba(90, 20, 190, 0.15), transparent 35%),
+                linear-gradient(135deg, #050914, #0b1228, #160b2d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 45px 45px;
+        }
+
+        .setup-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 680px;
+            border-radius: 22px;
+            padding: 1px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 35px rgba(90, 40, 190, 0.2);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .setup-card::before {
+            content: "";
+            position: absolute;
+            width: 180%;
+            height: 180%;
+            top: -40%;
+            left: -40%;
+            background: conic-gradient(
+                transparent 0deg,
+                transparent 250deg,
+                rgba(44, 224, 255, 0.9) 275deg,
+                rgba(126, 60, 255, 0.9) 300deg,
+                transparent 325deg
+            );
+            animation: borderSweep 5s linear infinite;
+        }
+
+        @keyframes borderSweep {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-inner {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(145deg, rgba(23, 31, 58, 0.95), rgba(10, 15, 30, 0.98));
+            backdrop-filter: blur(25px);
+            border-radius: 21px;
+            padding: 40px 45px;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 22px rgba(44, 224, 255, 0.3);
+            flex-shrink: 0;
+        }
+
+        .brand-info h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-info h2 span {
+            color: var(--cyan);
+        }
+
+        .brand-info p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 10px;
+            background: rgba(3, 7, 18, 0.65);
+            border: 1px solid var(--border);
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .form-control::placeholder {
+            color: #58647d;
+        }
+
+        .form-control:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 14px rgba(44, 224, 255, 0.25);
+            background: rgba(3, 7, 18, 0.85);
+        }
+
+        .form-control[readonly] {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--cyan);
+            font-weight: 600;
+            cursor: not-allowed;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .tags-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            min-height: 24px;
+        }
+
+        .chip {
+            background: rgba(44, 224, 255, 0.12);
+            border: 1px solid rgba(44, 224, 255, 0.3);
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-ok {
+            width: 100%;
+            background: linear-gradient(135deg, #6234ff, #c026ff);
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 22px rgba(120, 40, 255, 0.38);
+            margin-top: 10px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-ok:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(120, 40, 255, 0.55);
+        }
+
+        .card-footer {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 12px;
+            color: #5d677d;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .card-inner {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+<style id="dashboard-shared-theme">
+
+/* Dashboard-matched shared theme; existing page content and scripts preserved */
+:root {
+    --bg: #060a16;
+    --sidebar: rgba(8, 13, 28, 0.92);
+    --card-bg: rgba(23, 31, 58, 0.75);
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #9ba5bd;
+    --cyan: #2ce0ff;
+    --purple: #7c3cff;
+    --pink: #c026ff;
+    --red: #ff4d6d;
+    --green: #3be1a1;
+    --yellow: #ffc34d;
+}
+body {
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(0,190,255,.14), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(150,40,255,.18), transparent 32%),
+        radial-gradient(circle at 60% 90%, rgba(90,20,190,.15), transparent 35%),
+        linear-gradient(135deg,#050914,#0b1228,#160b2d);
+    overflow-x: hidden;
+}
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(130px);
+    pointer-events: none;
+}
+.glow.one {
+    background: rgba(0,210,255,.12);
+    top: 5%;
+    left: 12%;
+}
+.glow.two {
+    background: rgba(160,40,255,.15);
+    right: 5%;
+    bottom: 5%;
+}
+.app {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 100vh;
+}
+.sidebar {
+    width: 255px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(8,13,28,.88);
+    backdrop-filter: blur(25px);
+    border-right: 1px solid rgba(255,255,255,.1);
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 28px;
+}
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: 0 0 20px rgba(44,224,255,.25);
+}
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+}
+.brand-name span {
+    color: var(--cyan);
+}
+.profile {
+    padding: 15px;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+}
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(150,40,255,.35);
+    flex-shrink: 0;
+}
+.profile-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+.profile-role {
+    font-size: 11px;
+    color: var(--cyan);
+    margin-top: 4px;
+}
+.nav-title {
+    color: #65708a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 12px 10px;
+}
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.nav a {
+    color: #929bb1;
+    text-decoration: none;
+    padding: 12px 13px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    transition: .25s;
+}
+.nav a:hover {
+    color: white;
+    background: rgba(255,255,255,.06);
+}
+.nav a.active {
+    color: white;
+    background: linear-gradient(90deg, rgba(86,45,255,.25), rgba(40,210,255,.08));
+    border: 1px solid rgba(80,110,255,.2);
+}
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+</style>
+
+<style id="simple-card-theme-fix">
+/* Simple card style: remove rotating reflection/glow from cards */
+.sweep-card::before { display: none !important; content: none !important; animation: none !important; }
+.sweep-card { background: rgba(255,255,255,0.08) !important; box-shadow: 0 8px 24px rgba(0,0,0,0.18) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
+.sweep-inner { background: rgba(10,16,34,0.92) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="setup-card">
+    <div class="card-inner">
+        
+        <div class="brand-header">
+            <img src="LOGO.jpeg" class="logo" alt="ProjectHub Logo" onerror="this.src='https://via.placeholder.com/50/00d2ff/ffffff?text=PH'">
+            <div class="brand-info">
+                <h2>Project<span>Hub</span></h2>
+                <p>Faculty Details Configuration</p>
+            </div>
+        </div>
+
+        <form id="facultyDetailsForm" onsubmit="handleSaveDetails(event)">
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Faculty Name (Auto)</label>
+                    <input type="text" id="facultyName" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Faculty ID (Auto)</label>
+                    <input type="text" id="facultyId" class="form-control" readonly>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <input type="text" id="departmentInput" class="form-control" 
+                       placeholder="Enter Department(s)" value="" 
+                       oninput="renderChips('departmentInput', 'deptChips')" required>
+                <div class="tags-preview" id="deptChips"></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Division</label>
+                    <input type="text" id="divisionInput" class="form-control" 
+                           placeholder="Enter Division(s)" value="" 
+                           oninput="renderChips('divisionInput', 'divChips')" required>
+                    <div class="tags-preview" id="divChips"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Semester</label>
+                    <input type="text" id="semesterInput" class="form-control" 
+                           placeholder="Enter Semester(s)" value="" 
+                           oninput="renderChips('semesterInput', 'semChips')" required>
+                    <div class="tags-preview" id="semChips"></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="subjectInput" class="form-control" 
+                       placeholder="Enter Subject(s)" value="" 
+                       oninput="renderChips('subjectInput', 'subChips')" required>
+                <div class="tags-preview" id="subChips"></div>
+            </div>
+
+            <button type="submit" class="btn-ok">
+                OK / Save & Continue &rarr;
+            </button>
+        </form>
+
+        <div class="card-footer">
+            &copy; ProjectHub Academic Management &bull; Multi-Course Setup
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const ACTIVE_FACULTY_KEY = 'ph_active_faculty_id';
+    const LOGGED_IN_KEY = 'ph_is_logged_in';
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const activeId = localStorage.getItem(ACTIVE_FACULTY_KEY) || 'FAC-1001';
+        let account = JSON.parse(localStorage.getItem('ph_faculty_' + activeId));
+
+        // Fallback to general current user if specific key doesn't exist
+        if (!account) {
+            const currentUser = JSON.parse(localStorage.getItem('ph_current_user')) || {};
+            account = {
+                id: currentUser.id || 'FAC-1001',
+                name: currentUser.name || 'Dr. R. Sharma'
+            };
+        }
+
+        // Auto-fill Faculty Name & ID from Signup data
+        document.getElementById('facultyName').value = account.name || 'Dr. R. Sharma';
+        document.getElementById('facultyId').value = account.id || 'FAC-1001';
+    });
+
+    function renderChips(inputId, previewId) {
+        const val = document.getElementById(inputId).value;
+        const previewContainer = document.getElementById(previewId);
+        
+        const items = val.split(',')
+                         .map(item => item.trim())
+                         .filter(item => item.length > 0);
+
+        previewContainer.innerHTML = items.map(item => `<span class="chip">${item}</span>`).join('');
+    }
+
+    function parseMultipleValues(inputId) {
+        const rawText = document.getElementById(inputId).value;
+        return rawText.split(',')
+                      .map(item => item.trim())
+                      .filter(item => item.length > 0);
+    }
+
+    function handleSaveDetails(e) {
+        e.preventDefault();
+
+        const activeId = document.getElementById('facultyId').value;
+        let account = JSON.parse(localStorage.getItem('ph_faculty_' + activeId)) || {};
+
+        account.id = activeId;
+        account.name = document.getElementById('facultyName').value;
+        account.departments = parseMultipleValues('departmentInput');
+        account.divisions   = parseMultipleValues('divisionInput');
+        account.semesters   = parseMultipleValues('semesterInput');
+        account.subjects    = parseMultipleValues('subjectInput');
+        account.setupCompleted = true;
+
+        localStorage.setItem('ph_faculty_' + activeId, JSON.stringify(account));
+        localStorage.setItem(ACTIVE_FACULTY_KEY, activeId);
+        localStorage.setItem(LOGGED_IN_KEY, 'true');
+
+        window.location.href = 'faculty_dashboard.html';
+    }
+</script>
+
+</body>
+</html>

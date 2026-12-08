@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications Hub | ProjectHub Enterprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-base: #060913;
+            --surface: #0e1422;
+            --surface-card: #162032;
+            --surface-hover: #1c2940;
+            --border: #2a3952;
+            --border-glow: rgba(99, 102, 241, 0.35);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --badge-bg: rgba(99, 102, 241, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 16px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.04) 0%, transparent 40%);
+        }
+
+        .portal-wrapper {
+            width: 100%;
+            max-width: 960px;
+        }
+
+        /* Executive Header Navbar */
+        .portal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-arrow-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .back-arrow-btn:hover {
+            background: var(--surface-hover);
+            color: var(--accent);
+            border-color: var(--accent);
+            transform: translateX(-3px);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .logo-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-title span {
+            color: var(--accent);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .portal-tag {
+            background: var(--badge-bg);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Main Enterprise Workspace Card */
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+
+        .panel-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .panel-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .filter-select {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-select:hover, .filter-select:focus {
+            border-color: var(--primary);
+        }
+
+        .mark-read-btn {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mark-read-btn:hover {
+            background: var(--surface-hover);
+            border-color: var(--accent);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+        }
+
+        /* Professional Notification Stream */
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .notification-item {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .notification-item:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+            background: var(--surface-hover);
+        }
+
+        .notification-item.unread {
+            border-left: 4px solid var(--primary);
+            background: linear-gradient(90deg, rgba(99, 102, 241, 0.08) 0%, var(--surface-card) 25%);
+        }
+
+        .notification-item.unread::after {
+            content: '';
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .notif-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.03);
+        }
+
+        .icon-success { background: rgba(16, 185, 129, 0.12); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.25); }
+        .icon-warning { background: rgba(245, 158, 11, 0.12); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.25); }
+        .icon-info { background: rgba(56, 189, 248, 0.12); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.25); }
+
+        .notif-content {
+            flex-grow: 1;
+            padding-right: 20px;
+        }
+
+        .notif-header-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .notif-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.2px;
+        }
+
+        .notif-tag-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+        .pill-evaluation { background: rgba(99, 102, 241, 0.15); color: var(--primary); }
+        .pill-system { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+
+        .notif-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .notif-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notif-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        /* Enterprise Footer Breadcrumb */
+        .portal-footer-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 28px;
+        }
+
+        .footer-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .footer-breadcrumb span {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--success);
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+    </style>
+
+<style id="simple-card-theme-override">
+/* Simple, consistent card styling: remove rotating glow/reflection effects. */
+.sweep-card::before, .sweep-card::after,
+.card-border-wrapper::before, .card-border-wrapper::after,
+.uni-card::before, .uni-card::after,
+.stat-card::before, .stat-card::after,
+.stats-card::before, .stats-card::after,
+.dash-card::before, .dash-card::after,
+.proj-card::before, .proj-card::after,
+.panel-card::before, .panel-card::after,
+.form-card::before, .form-card::after,
+.project-notice-card::before, .project-notice-card::after,
+.public-project-card::before, .public-project-card::after,
+.team-card::before, .team-card::after,
+.card::before, .card::after {
+  animation: none !important;
+  background-image: none !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+.sweep-card, .card-border-wrapper, .uni-card, .stat-card, .stats-card,
+.dash-card, .proj-card, .panel-card, .form-card, .project-notice-card,
+.public-project-card, .team-card, .card, .card-deadline, .report-card-item {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  background-image: none !important;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+.sweep-card:hover, .card-border-wrapper:hover, .uni-card:hover, .stat-card:hover,
+.stats-card:hover, .dash-card:hover, .proj-card:hover, .panel-card:hover,
+.form-card:hover, .project-notice-card:hover, .public-project-card:hover,
+.team-card:hover, .card:hover, .card-deadline:hover, .report-card-item:hover {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+  transform: none;
+}
+</style>
+</head>
+<body>
+
+    <div class="portal-wrapper">
+        <div class="portal-header">
+            <div class="brand-cluster">
+                <a href="dashboard.html" class="back-arrow-btn" title="Return to Dashboard">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <img src="LOGO.jpeg" class="logo-box" alt="ProjectHub Logo">
+                <div>
+                    <div class="brand-title">Project<span>Hub</span></div>
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 500;">Academic Operations & Evaluation Center</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="portal-tag">
+                    <i class="fa-solid fa-shield-halved"></i> Enterprise Stream
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header-row">
+                <div class="panel-title-group">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-bell-concierge" style="color: var(--primary);"></i> Activity Feed & Alerts
+                    </div>
+                    <div class="panel-subtitle">Real-time evaluation synchronizations and institutional announcements</div>
+                </div>
+                <div class="header-controls">
+                    <select class="filter-select" id="notificationFilter" onchange="filterNotifications()">
+                        <option value="all">All Notifications</option>
+                        <option value="unread">Unread Only</option>
+                        <option value="evaluation">Evaluations</option>
+                    </select>
+                    <button class="mark-read-btn" onclick="markAllAsRead()">
+                        <i class="fa-solid fa-check-double"></i> Mark All Read
+                    </button>
+                </div>
+            </div>
+
+            <div id="notificationsContainer" class="notification-list">
+                <div class="notification-item unread" data-category="evaluation">
+                    <div class="notif-icon-box icon-success">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div class="notif-content">
+                        <div class="notif-header-line">
+                            <div class="notif-title">Project Evaluation Approved</div>
+                            <span class="notif-tag-pill pill-evaluation">Faculty Review</span>
+                        </div>
+                        <div class="notif-desc">Your faculty evaluator officially approved your project submission with a top-tier rating of 5 stars and full marks. Excellent architecture and implementation quality.</div>
+                        <div class="notif-meta-row">
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> 2 hours ago</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item unread" data-category="evaluation">
+                    <div class="notif-icon-box icon-warning">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="notif-content">
+                        <div class="notif-header-line">
+                            <div class="notif-title">Revision Requested on Module Build</div>
+                            <span class="notif-tag-pill pill-evaluation">Action Required</span>
+                        </div>
+                        <div class="notif-desc">Faculty feedback details specific change requirements regarding the API endpoint security configurations and error-handling mechanisms prior to final sign-off.</div>
+                        <div class="notif-meta-row">
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> Yesterday, 04:15 PM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item" data-category="system">
+                    <div class="notif-icon-box icon-info">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div class="notif-content">
+                        <div class="notif-header-line">
+                            <div class="notif-title">CapStone Defense Schedule Published</div>
+                            <span class="notif-tag-pill pill-system">System Broadcast</span>
+                        </div>
+                        <div class="notif-desc">The academic committee has formally released presentation slots for the upcoming semester defense evaluations. Please review your assigned panel timing on the portal.</div>
+                        <div class="notif-meta-row">
+                            <div class="notif-time"><i class="fa-regular fa-clock"></i> 3 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="portal-footer-nav">
+            <div class="footer-breadcrumb">
+                <span>ProjectHub Enterprise</span> <i class="fa-solid fa-chevron-right" style="font-size: 10px;"></i>
+                <span style="color: var(--text-muted);">Notification Center</span>
+            </div>
+            <div class="system-status">
+                <div class="status-dot"></div> Securely Synchronized
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function markAllAsRead() {
+            const unreadItems = document.querySelectorAll('.notification-item.unread');
+            unreadItems.forEach(item => {
+                item.classList.remove('unread');
+            });
+        }
+
+        function filterNotifications() {
+            const filterValue = document.getElementById('notificationFilter').value;
+            const items = document.querySelectorAll('.notification-item');
+
+            items.forEach(item => {
+                const isUnread = item.classList.contains('unread');
+                const category = item.getAttribute('data-category');
+
+                if (filterValue === 'all') {
+                    item.style.display = 'flex';
+                } else if (filterValue === 'unread') {
+                    item.style.display = isUnread ? 'flex' : 'none';
+                } else if (filterValue === 'evaluation') {
+                    item.style.display = category === 'evaluation' ? 'flex' : 'none';
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            let allFeedbacks = JSON.parse(localStorage.getItem('facultyFeedbacks')) || {};
+            const container = document.getElementById('notificationsContainer');
+            
+            let dynamicHTML = '';
+            for (let projId in allFeedbacks) {
+                let fb = allFeedbacks[projId];
+                let isApproved = fb.status === "Approved";
+                let titleText = isApproved ? `Project Approved: ${projId}` : `Changes Requested: ${projId}`;
+                
+                dynamicHTML += `
+                    <div class="notification-item unread" data-category="evaluation">
+                        <div class="notif-icon-box ${isApproved ? 'icon-success' : 'icon-warning'}">
+                            <i class="fa-solid ${isApproved ? 'fa-award' : 'fa-triangle-exclamation'}"></i>
+                        </div>
+                        <div class="notif-content">
+                            <div class="notif-header-line">
+                                <div class="notif-title">${titleText}</div>
+                                <span class="notif-tag-pill pill-evaluation">Live Sync</span>
+                            </div>
+                            <div class="notif-desc">${fb.comments}</div>
+                            <div class="notif-meta-row">
+                                <div class="notif-time"><i class="fa-regular fa-clock"></i> Just synchronized</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (dynamicHTML) {
+                container.innerHTML = dynamicHTML + container.innerHTML;
+            }
+        });
+    </script>
+</body>
+</html>

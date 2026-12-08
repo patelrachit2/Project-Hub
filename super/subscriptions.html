@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ProjectHub - Subscriptions</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-grid"></div><div class="glow one"></div><div class="glow two"></div><div class="app">
+<aside class="sidebar"><div class="brand"><img src="LOGO.jpeg" class="logo"><div class="brand-name">Project<span>Hub</span></div></div>
+<div class="profile"><div class="profile-top"><div class="avatar">SA</div><div><div class="profile-name">Super Admin</div><div class="profile-role">Platform Administrator</div></div></div></div>
+<div class="nav-title">Navigation</div><nav class="nav"><a href="dashboard.html" class=""><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+<a href="manage_colleges.html" class=""><span class="nav-icon">▣</span><span>Colleges</span></a>
+<a href="manage_admins.html" class=""><span class="nav-icon">♙</span><span>College Admins</span></a>
+<a href="subscriptions.html" class="active"><span class="nav-icon">◈</span><span>Subscriptions</span></a>
+<a href="reports.html" class=""><span class="nav-icon">▤</span><span>Reports</span></a>
+
+<a href="settings.html" class=""><span class="nav-icon">⚙</span><span>Settings</span></a></nav>
+<div class="sidebar-bottom"><a class="nav logout" href="#" onclick="logout();return false"><span class="nav-icon">↪</span><span>Logout</span></a></div></aside>
+<main class="main"><header class="topbar"><div class="crumb">Super Admin / Subscriptions</div><div class="profile-top"><div class="avatar">SA</div></div></header>
+<section class="content">
+<div class="welcome"><div class="page-heading"><div><span class="eyebrow">BILLING & ACCESS</span><h1>Subscription Management</h1><p>Manage plan presentation and monitor automatic subscription dates for every college.</p></div><button class="btn primary" onclick="editSubscriptionPlans()">✎ Edit Plan Cards</button></div></div>
+<div class="metrics">
+<div class="metric"><div class="label">Total</div><div class="value" id="subTotal">0</div></div>
+<div class="metric"><div class="label">Active</div><div class="value" id="subActive">0</div><div class="small">Current access</div></div>
+<div class="metric"><div class="label">Expiring Soon</div><div class="value" id="subExpiring">0</div><div class="small" style="color:var(--yellow)">Within 30 days</div></div>
+<div class="metric"><div class="label">Expired</div><div class="value" id="subExpired">0</div><div class="small" style="color:var(--red)">Review required</div></div></div>
+<div class="card"><div class="toolbar"><input id="subSearch" class="search" placeholder="Search college or plan..." oninput="renderSubscriptions()"><select id="subPlan" class="select" style="width:160px" onchange="renderSubscriptions()"><option>All</option><option>Basic</option><option>Standard</option><option>Premium</option></select></div><div style="margin:-4px 0 16px;color:var(--muted);font-size:12px">College subscription dates are automatic: Basic = 1 year, Standard = 5 years, Premium = 10 years. Use Actions to view or activate/deactivate a subscription. Renewal is handled automatically by the college.</div><div class="table-wrap"><table class="table"><thead><tr><th>College</th><th>Plan</th><th>Start</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="subRows"></tbody></table></div></div>
+</section></main></div>
+<div id="modalMount"></div><script src="app.js"></script><script>
+document.addEventListener('DOMContentLoaded',()=>{const old=window.renderSubscriptions;window.renderSubscriptions=function(){old();const d=loadData();document.getElementById('subTotal').textContent=d.colleges.length;document.getElementById('subActive').textContent=d.colleges.filter(c=>subscriptionStatus(c)==='Active').length;document.getElementById('subExpiring').textContent=d.colleges.filter(c=>subscriptionStatus(c)==='Expiring Soon').length;document.getElementById('subExpired').textContent=d.colleges.filter(c=>subscriptionStatus(c)==='Expired').length;};window.renderSubscriptions();});
+</script></body></html>

@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectHub – Faculty Project Review & Evaluation</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+:root {
+    --bg: #060a16;
+    --sidebar: rgba(8, 13, 28, 0.92);
+    --card-bg: rgba(23, 31, 58, 0.75);
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #9ba5bd;
+    --cyan: #2ce0ff;
+    --purple: #7c3cff;
+    --pink: #c026ff;
+    --red: #ff4d6d;
+    --green: #3be1a1;
+    --yellow: #ffc34d;
+    --sidebar-w: 255px;
+}
+
+body {
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(0,190,255,.14), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(150,40,255,.18), transparent 32%),
+        radial-gradient(circle at 60% 90%, rgba(90,20,190,.15), transparent 35%),
+        linear-gradient(135deg,#050914,#0b1228,#160b2d);
+    overflow-x: hidden;
+}
+
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(130px);
+    pointer-events: none;
+}
+
+.glow.one {
+    background: rgba(0,210,255,.12);
+    top: 5%;
+    left: 12%;
+}
+
+.glow.two {
+    background: rgba(160,40,255,.15);
+    right: 5%;
+    bottom: 5%;
+}
+
+.sidebar {
+    width: 255px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(8,13,28,.88);
+    backdrop-filter: blur(25px);
+    border-right: 1px solid rgba(255,255,255,.1);
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 28px;
+}
+
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: 0 0 20px rgba(44,224,255,.25);
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.brand-name span {
+    color: var(--cyan);
+}
+
+.profile {
+    padding: 15px;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(150,40,255,.35);
+    flex-shrink: 0;
+}
+
+.profile-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-role {
+    font-size: 11px;
+    color: var(--cyan);
+    margin-top: 4px;
+}
+
+.nav-title {
+    color: #65708a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 12px 10px;
+    margin-top: 10px;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav a {
+    color: #929bb1;
+    text-decoration: none;
+    padding: 12px 13px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    transition: .25s;
+}
+
+.nav a:hover {
+    color: white;
+    background: rgba(255,255,255,.06);
+}
+
+.nav a.active {
+    color: white;
+    background: linear-gradient(90deg, rgba(86,45,255,.25), rgba(40,210,255,.08));
+    border: 1px solid rgba(80,110,255,.2);
+}
+
+.nav-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sidebar-bottom {
+   
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+.main {
+    width: calc(100% - 255px);
+    margin-left: 255px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 35px;
+    background: rgba(8,13,28,.62);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-left: auto;
+}
+
+.notification {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.notification svg {
+    width: 20px;
+    height: 20px;
+    stroke: #a8b2c5;
+    stroke-width: 2;
+    fill: none;
+}
+
+.notification-dot {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: #ff4d91;
+    border-radius: 50%;
+    top: -2px;
+    right: -2px;
+    box-shadow: 0 0 8px #ff4d91;
+}
+
+.back-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.back-btn:hover {
+    color: var(--cyan);
+    border-color: var(--cyan);
+}
+
+.proj-name-header {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.proj-sub-header {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    box-shadow: 0 0 8px var(--green);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.tab-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 35px;
+    background: rgba(8,13,28,.4);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+}
+
+.tab-nav::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+.tab-badge {
+    background: rgba(255,255,255,.06);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.ws-content {
+    padding: 32px 35px 60px;
+    max-width: 1600px;
+    margin: auto;
+    width: 100%;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.sweep-card {
+    position: relative;
+    border-radius: 16px;
+    padding: 1px;
+    overflow: hidden;
+    background: rgba(255,255,255,.08);
+    box-shadow: 0 20px 60px rgba(0,0,0,.25), 0 0 35px rgba(90,40,190,.13);
+    margin-bottom: 24px;
+}
+
+.sweep-card::before {
+    content: "";
+    position: absolute;
+    width: 180%;
+    height: 180%;
+    top: -40%;
+    left: -40%;
+    background: conic-gradient(
+        transparent 0deg,
+        transparent 250deg,
+        rgba(44,224,255,.9) 275deg,
+        rgba(126,60,255,.9) 300deg,
+        transparent 325deg
+    );
+    animation: borderSweep 5s linear infinite;
+}
+
+.sweep-inner {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, rgba(23,31,58,.88), rgba(12,18,38,.82));
+    backdrop-filter: blur(25px);
+    border-radius: 15px;
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes borderSweep {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.overview-hero-inner { padding: 32px 36px; }
+
+.hero-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.hero-title {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.hero-desc {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 850px;
+}
+
+.hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.meta-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15,22,38,.6);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.meta-chip i { color: var(--cyan); }
+.meta-chip strong { color: var(--text); font-weight: 600; }
+
+.section-head {
+    height: 64px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-head-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    border: 1px solid rgba(44,224,255,.15);
+    background: rgba(44,224,255,.09);
+    color: var(--cyan);
+}
+
+.section-title { font-size: 15px; font-weight: 600; }
+.section-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.section-body { padding: 24px; }
+
+.btn {
+    border: none;
+    padding: 10px 20px;
+    border-radius: 9px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #6234ff, #c026ff);
+    box-shadow: 0 4px 12px rgba(120, 40, 255, 0.25);
+}
+
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(120, 40, 255, 0.4); }
+.btn-cyan { background: linear-gradient(135deg, #00b4d8, #0077b6); }
+
+.file-list { display: flex; flex-direction: column; gap: 10px; }
+
+.file-item {
+    background: rgba(15,22,38,.5);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.file-ext-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255,255,255,.04);
+    color: var(--cyan);
+    border: 1px solid var(--border);
+}
+
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 14px; font-weight: 600; }
+.file-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; display: flex; gap: 12px; }
+.file-actions { display: flex; gap: 8px; }
+
+.icon-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: .2s;
+    text-decoration: none;
+}
+
+.icon-btn:hover { color: white; border-color: var(--cyan); background: rgba(44,224,255,.1); }
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal-content {
+    background: rgba(23, 31, 58, 0.95);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 800px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(8,13,28,.8);
+}
+
+.modal-title { font-size: 16px; font-weight: 600; color: var(--cyan); }
+.modal-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; }
+.modal-body { padding: 20px; overflow-y: auto; background: #050812; }
+.code-block { font-family: monospace; font-size: 13px; color: #e2e8f0; white-space: pre-wrap; line-height: 1.5; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.form-control {
+    width: 100%;
+    background: rgba(8,13,28,.8);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+textarea.form-control { resize: vertical; min-height: 100px; }
+
+.demo-frame {
+    background: rgba(15,22,38,.5);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.demo-icon-glow {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    background: rgba(44,224,255,.09);
+    border: 1px solid rgba(44,224,255,.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--cyan);
+    margin-bottom: 16px;
+}
+
+.screenshots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+.screenshot-card {
+    background: rgba(15,22,38,.5);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 12px;
+}
+
+.screenshot-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+}
+
+.screenshot-actions { display: flex; gap: 8px; justify-content: space-between; }
+
+.doc-view-box {
+    background: rgba(15,22,38,.5);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    font-size: 14.5px;
+    line-height: 1.9;
+    color: #cbd5e1;
+}
+
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+
+.team-card {
+    background: rgba(15,22,38,.5);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: center;
+}
+
+.team-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    color: white;
+}
+
+.team-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.team-role { font-size: 11.5px; color: var(--muted); }
+
+.vis-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(59, 225, 161, 0.12);
+    color: var(--green);
+    border: 1px solid rgba(59, 225, 161, 0.25);
+}
+
+@media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { width: 100%; margin-left: 0; }
+}
+</style>
+<style id="dashboard-shared-theme">
+
+/* Dashboard-matched shared theme; existing page content and scripts preserved */
+:root {
+    --bg: #060a16;
+    --sidebar: rgba(8, 13, 28, 0.92);
+    --card-bg: rgba(23, 31, 58, 0.75);
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #9ba5bd;
+    --cyan: #2ce0ff;
+    --purple: #7c3cff;
+    --pink: #c026ff;
+    --red: #ff4d6d;
+    --green: #3be1a1;
+    --yellow: #ffc34d;
+}
+body {
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(0,190,255,.14), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(150,40,255,.18), transparent 32%),
+        radial-gradient(circle at 60% 90%, rgba(90,20,190,.15), transparent 35%),
+        linear-gradient(135deg,#050914,#0b1228,#160b2d);
+    overflow-x: hidden;
+}
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(130px);
+    pointer-events: none;
+}
+.glow.one {
+    background: rgba(0,210,255,.12);
+    top: 5%;
+    left: 12%;
+}
+.glow.two {
+    background: rgba(160,40,255,.15);
+    right: 5%;
+    bottom: 5%;
+}
+.app {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 100vh;
+}
+.sidebar {
+    width: 255px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(8,13,28,.88);
+    backdrop-filter: blur(25px);
+    border-right: 1px solid rgba(255,255,255,.1);
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 28px;
+}
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: 0 0 20px rgba(44,224,255,.25);
+}
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+}
+.brand-name span {
+    color: var(--cyan);
+}
+.profile {
+    padding: 15px;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+}
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(150,40,255,.35);
+    flex-shrink: 0;
+}
+.profile-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+.profile-role {
+    font-size: 11px;
+    color: var(--cyan);
+    margin-top: 4px;
+}
+.nav-title {
+    color: #65708a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 12px 10px;
+}
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.nav a {
+    color: #929bb1;
+    text-decoration: none;
+    padding: 12px 13px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    transition: .25s;
+}
+.nav a:hover {
+    color: white;
+    background: rgba(255,255,255,.06);
+}
+.nav a.active {
+    color: white;
+    background: linear-gradient(90deg, rgba(86,45,255,.25), rgba(40,210,255,.08));
+    border: 1px solid rgba(80,110,255,.2);
+}
+.sidebar-bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255,255,255,.06);
+}
+</style>
+
+<style id="unified-faculty-theme">
+:root{--bg:#060a16;--sidebar:rgba(8,13,28,.92);--card-bg:rgba(23,31,58,.75);--border:rgba(255,255,255,.1);--text:#f8fafc;--muted:#9ba5bd;--cyan:#2ce0ff;--purple:#7c3cff;--pink:#c026ff;--red:#ff4d6d;--green:#3be1a1;--yellow:#ffc34d}
+body{color:var(--text)!important;background:radial-gradient(circle at 15% 20%,rgba(0,190,255,.14),transparent 30%),radial-gradient(circle at 85% 15%,rgba(150,40,255,.18),transparent 32%),radial-gradient(circle at 60% 90%,rgba(90,20,190,.15),transparent 35%),linear-gradient(135deg,#050914,#0b1228,#160b2d)!important; font-family:Arial,Helvetica,sans-serif!important}
+.sidebar{width:255px!important;min-height:100vh!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;background:rgba(8,13,28,.92)!important;backdrop-filter:blur(25px)!important;border-right:1px solid rgba(255,255,255,.1)!important;padding:25px 18px!important;display:flex!important;flex-direction:column!important;z-index:100!important;overflow-y:auto!important;box-sizing:border-box!important}
+.sidebar .brand{display:flex!important;align-items:center!important;gap:12px!important;padding:5px 10px 28px!important}
+.sidebar .logo{width:42px!important;height:42px!important;border-radius:12px!important;object-fit:cover!important;flex-shrink:0}
+.sidebar .profile{padding:15px!important;margin-bottom:25px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important}
+.sidebar .profile-top{display:flex!important;align-items:center!important;gap:12px!important}
+.sidebar .nav-title{font-size:11px!important;letter-spacing:1.5px!important;text-transform:uppercase!important;color:#7f8ba8!important;padding:0 12px!important;margin:10px 0 12px!important}
+.sidebar .nav{display:flex!important;flex-direction:column!important;gap:7px!important}
+.sidebar .nav a{display:flex!important;align-items:center!important;gap:13px!important;min-height:44px!important;padding:12px 14px!important;border-radius:11px!important;color:#9ba5bd!important;text-decoration:none!important;white-space:nowrap!important;box-sizing:border-box!important}
+.sidebar .nav a:hover,.sidebar .nav a.active{color:#f8fafc!important;background:linear-gradient(100deg,rgba(44,224,255,.14),rgba(124,60,255,.16))!important}
+.sidebar .nav a.active{border:1px solid rgba(44,224,255,.18)!important}
+.sidebar .nav-icon{width:20px!important;height:20px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex-shrink:0!important}
+.sidebar .nav-icon svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.sidebar .sidebar-bottom{margin-top:auto!important;padding-top:18px!important}
+.main{margin-left:255px!important;width:calc(100% - 255px)!important;min-width:0!important}
+@media(max-width:900px){.sidebar{width:230px!important}.main{margin-left:230px!important;width:calc(100% - 230px)!important}}
+</style>
+
+
+<style id="simple-card-theme-fix">
+/* Simple card style: remove rotating reflection/glow from cards */
+.sweep-card::before { display: none !important; content: none !important; animation: none !important; }
+.sweep-card { background: rgba(255,255,255,0.08) !important; box-shadow: 0 8px 24px rgba(0,0,0,0.18) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
+.sweep-inner { background: rgba(10,16,34,0.92) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+</style>
+
+<!-- Unified fixed sidebar: consistent across all faculty pages -->
+<style id="unified-fixed-sidebar">
+.sidebar {
+  position: fixed !important;
+  left: 0 !important; top: 0 !important; bottom: 0 !important;
+  width: 260px !important; min-width: 260px !important; max-width: 260px !important;
+  height: 100vh !important; min-height: 100vh !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+  flex-shrink: 0 !important; z-index: 1000 !important;
+  scrollbar-gutter: stable;
+}
+.sidebar * { box-sizing: border-box; }
+@media (max-width: 760px) {
+  .sidebar { width: 240px !important; min-width: 240px !important; max-width: 240px !important; }
+}
+</style>
+
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<aside class="sidebar">
+    <div class="brand">
+        <img src="LOGO.jpeg" class="logo" alt="ProjectHub">
+        <div class="brand-name">Project<span>Hub</span></div>
+    </div>
+
+    <div class="profile">
+        <div class="profile-top">
+            <div class="avatar" id="sidebarAvatar">DR</div>
+            <div>
+                <div class="profile-name" id="sidebarName">Dr. R. Sharma</div>
+                <div class="profile-role" id="sidebarRole">Faculty Panel</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-title">Workspace</div>
+
+    <nav class="nav">
+        <a href="faculty_dashboard.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+            <span>Dashboard</span>
+        </a>
+        <a href="projects.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+            <span>Projects</span>
+        </a>
+        <a href="deadline.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <span>Deadlines</span>
+        </a>
+        <a href="faculty_notice.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            <span>Notice</span>
+        </a>
+        <!-- Account Section -->
+    <div class="sidebar-bottom">
+        <div class="nav-title" style="padding-top: 0; margin-top: 0;">Account</div>
+        <nav class="nav">
+        <a href="faculty_profile.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+            <span>Profile</span>
+        </a>
+        <a href="faculty_settings.html">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+            <span>Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <nav class="nav">
+            <a href="#" onclick="handleLogout(); return false;">
+                <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </div>
+</aside>
+
+<div class="main">
+   <header class="topbar">
+    <div class="topbar-left">
+        <a href="projects.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <div>
+            <div class="proj-name-header" id="headerProjName">Loading Project...</div>
+                <div class="proj-sub-header">
+                    <span class="status-dot"></span>
+                    <span id="headerProjStatus">Submitted · Awaiting Review</span>
+                    <span style="color:rgba(255,255,255,.15);">|</span>
+                    <span class="vis-badge"><i class="fa-solid fa-graduation-cap" style="font-size:9px;"></i> Faculty Evaluation Mode</span>
+                </div>
+            </div>
+        </div>
+        
+         <div class="top-actions">
+    <a href="faculty_notice.html" class="notification">
+        <svg viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span class="notification-dot"></span>
+    </a>
+
+    <div class="avatar top-avatar" id="topAvatar">
+        DR
+    </div>
+</div>
+    </header>
+
+    <nav class="tab-nav">
+        <button class="tab-btn active" onclick="openTab('overview')" id="tab-overview"><i class="fa-solid fa-house-chimney"></i> Overview</button>
+        <button class="tab-btn" onclick="openTab('files')" id="tab-files"><i class="fa-solid fa-folder-open"></i> Project Files <span class="tab-badge" id="filesCountBadge">0</span></button>
+        <button class="tab-btn" onclick="openTab('demo')" id="tab-demo"><i class="fa-solid fa-play-circle"></i> Live Demo</button>
+        <button class="tab-btn" onclick="openTab('screenshots')" id="tab-screenshots"><i class="fa-regular fa-image"></i> Screenshots <span class="tab-badge" id="screenshotsCountBadge">0</span></button>
+        <button class="tab-btn" onclick="openTab('docs')" id="tab-docs"><i class="fa-solid fa-book-open"></i> Documentation</button>
+        <button class="tab-btn" onclick="openTab('team')" id="tab-team"><i class="fa-solid fa-users"></i> Student & Team</button>
+    </nav>
+
+    <div class="ws-content">
+        <div class="tab-panel active" id="panel-overview">
+            <div class="sweep-card">
+                <div class="sweep-inner">
+                    <div class="overview-hero-inner">
+                        <div class="hero-header-flex">
+                            <div>
+                                <div class="hero-title" id="overviewProjTitle">Loading Project...</div>
+                            </div>
+                            <button class="btn" onclick="openEvaluationModal()">
+                                <i class="fa-solid fa-star"></i> Start Evaluation
+                            </button>
+                        </div>
+                        <div class="hero-desc" id="overviewProjDesc">
+                            Please wait while project details are being fetched...
+                        </div>
+                        <div class="hero-meta">
+                            <div class="meta-chip"><i class="fa-solid fa-code-branch"></i> Division: <strong id="metaDivision">-</strong></div>
+                            <div class="meta-chip"><i class="fa-solid fa-users"></i> Team Assigned: <strong id="metaTeam">-</strong></div>
+                            <div class="meta-chip"><i class="fa-solid fa-tag"></i> Milestone: <strong id="metaCategory">-</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="panel-files">
+            <div class="sweep-card">
+                <div class="sweep-inner">
+                    <div class="section-head">
+                        <div class="section-head-left">
+                            <div class="section-icon"><i class="fa-solid fa-folder-open"></i></div>
+                            <div>
+                                <div class="section-title">Submitted Project Files</div>
+                                <div class="section-sub">Source code, reports, and datasets uploaded by students</div>
+                            </div>
+                        </div>
+                        <button class="icon-btn" onclick="downloadAllFiles()" title="Download All Files"><i class="fa-solid fa-download"></i></button>
+                    </div>
+                    <div class="section-body">
+                        <div class="file-list" id="filesListContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="panel-demo">
+            <div class="sweep-card">
+                <div class="sweep-inner">
+                    <div class="section-head">
+                        <div class="section-head-left">
+                            <div class="section-icon"><i class="fa-solid fa-play"></i></div>
+                            <div>
+                                <div class="section-title">Live Demonstration</div>
+                                <div class="section-sub">Access external deployment link</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <div class="demo-frame">
+                            <div class="demo-icon-glow"><i class="fa-solid fa-globe"></i></div>
+                            <h3 style="font-size:18px; margin-bottom:8px;">Live Project Deployment</h3>
+                            <p style="color:var(--muted); font-size:13.5px; margin-bottom:20px; max-width:500px;">
+                                The team has provided a direct live hosting link for testing and evaluation.
+                            </p>
+                            <a href="#" id="liveDemoLink" target="_blank" class="btn">
+                                <i class="fa-solid fa-external-link-alt"></i> Open Live Link
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="panel-screenshots">
+            <div class="sweep-card">
+                <div class="sweep-inner">
+                    <div class="section-head">
+                        <div class="section-head-left">
+                            <div class="section-icon"><i class="fa-regular fa-image"></i></div>
+                            <div>
+                                <div class="section-title">Project Screenshots</div>
+                                <div class="section-sub">Visual previews captured during development</div>
+                            </div>
+                        </div>
+                        <button class="icon-btn" onclick="downloadAllScreenshots()" title="Download All"><i class="fa-solid fa-download"></i></button>
+                    </div>
+                    <div class="section-body">
+                        <div class="screenshots-grid" id="screenshotsGridContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="panel-docs">
+            <div class="sweep-card">
+                <div class="sweep-inner">
+                    <div class="section-head">
+                        <div class="section-head-left">
+                            <div class="section-icon"><i class="fa-solid fa-book-open"></i></div>
+                            <div>
+                                <div class="section-title">Comprehensive Project Documentation</div>
+                                <div class="section-sub">Detailed abstract, system flow, architecture, and conclusion</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <div class="doc-view-box" id="docContentBox">Loading documentation...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="panel-team">
+            <div class="sweep-card">
+                <div class="sweep-inner">
+                    <div class="section-head">
+                        <div class="section-head-left">
+                            <div class="section-icon"><i class="fa-solid fa-users"></i></div>
+                            <div>
+                                <div class="section-title">Assigned Student & Team Members</div>
+                                <div class="section-sub">Exact student contributors registered for this project</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-body">
+                        <div class="team-grid" id="teamGridContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="codeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title" id="modalFileName">file.py</div>
+            <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <pre class="code-block" id="modalFileCode">// Code will load here...</pre>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="evalModal">
+    <div class="modal-content" style="max-width: 620px; background: #0c1328; border: 1px solid rgba(44,224,255,.3);">
+        <div class="modal-header">
+            <div class="modal-title">Evaluate Project: <span id="modalEvalProjTitle">Project Name</span></div>
+            <button class="modal-close" onclick="closeEvalModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="background: rgba(15,22,38,.5);">
+            <form onsubmit="submitEvaluation(event)">
+                <div class="form-group">
+                    <label>Milestone Phase</label>
+                    <select class="form-control" id="evalPhase" required>
+                        <option value="Phase 1: Synopsis & Requirements">Phase 1: Synopsis & Requirements</option>
+                        <option value="Phase 2: Prototype & Core Module">Phase 2: Prototype & Core Module</option>
+                        <option value="Final Submission & Viva">Final Submission & Viva</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Evaluation Status</label>
+                    <select class="form-control" id="evalStatus" required>
+                        <option value="Approved">Approved</option>
+                        <option value="Changes required">Changes required</option>
+                        <option value="Pending Review">Pending Review</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Faculty Remarks & Feedback</label>
+                    <textarea class="form-control" id="evalRemarks" placeholder="Enter structured constructive feedback..." required></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+                    <button type="button" class="icon-btn" onclick="closeEvalModal()">Cancel</button>
+                    <button type="submit" class="btn">Submit Evaluation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const projectsDatabase = {
+        "IoT Biometric System": {
+            name: "IoT Biometric System",
+            desc: "An advanced microcontroller and fingerprint scanner integration designed for automated campus attendance tracking with real-time cloud synchronization.",
+            div: "Division A",
+            milestone: "Phase 2 (Mid-Term Evaluation)",
+            status: "Changes required",
+            liveUrl: "https://example.com/iot-biometric",
+            files: [
+                { name: "fingerprint_node.ino", size: "12.4 KB", type: "INO", date: "Sep 20, 2026", code: "#include <Adafruit_Fingerprint.h>\n#include <WiFi.h>\n\nvoid setup() {\n  Serial.begin(9600);\n  WiFi.begin(\"SSID\", \"PASS\");\n}" },
+                { name: "server.py", size: "9.2 KB", type: "PY", date: "Sep 21, 2026", code: "from flask import Flask, request\napp = Flask(__name__)\n\n@app.route('/log', methods=['POST'])\ndef log_attendance():\n    return {'status': 'success'}" }
+            ],
+            screenshots: [
+                { title: "Sensor Dashboard", url: "https://via.placeholder.com/600x380/0f172a/38bdf8?text=Biometric+Dashboard" }
+            ],
+            doc: `<h3>IoT Biometric System Documentation</h3><p>Detailed architecture and fingerprint scanner integration guidelines for attendance tracking.</p>`,
+            team: [
+                { name: "Rahul Sharma", role: "Team Lead", roll: "26CS01", av: "RS" },
+                { name: "Aman Verma", role: "Team Member", roll: "26CS02", av: "AV" },
+                { name: "Priya Patel", role: "Team Member", roll: "26CS03", av: "PP" }
+            ]
+        },
+        "Smart Campus Navigation System": {
+            name: "Smart Campus Navigation System",
+            desc: "An interactive indoor and outdoor geolocation map application built for university freshmen.",
+            div: "Division A",
+            milestone: "Phase 1 (Synopsis)",
+            status: "Under Review",
+            liveUrl: "https://example.com/campus-nav",
+            files: [
+                { name: "map_view.dart", size: "15.1 KB", type: "DART", date: "Sep 22, 2026", code: "class CampusMapScreen extends StatelessWidget { ... }" }
+            ],
+            screenshots: [
+                { title: "Campus Map UI", url: "https://via.placeholder.com/600x380/0f172a/38bdf8?text=Campus+Navigator" }
+            ],
+            doc: `<h3>Smart Campus Navigation System Documentation</h3><p>Comprehensive overview of geolocation mapping algorithms and campus routing logic.</p>`,
+            team: [
+                { name: "Liam Miller", role: "Team Lead", roll: "26CS401", av: "LM" },
+                { name: "Noah Garcia", role: "Team Member", roll: "26CS402", av: "NG" }
+            ]
+        },
+        "Automated Student Attendance Portal": {
+            name: "Automated Student Attendance Portal",
+            desc: "Web portal for tracking daily attendance and generating automated reports.",
+            div: "Division B",
+            milestone: "Phase 2 (Mid-Term Evaluation)",
+            status: "Approved",
+            liveUrl: "https://example.com/attendance",
+            files: [],
+            screenshots: [],
+            doc: `<h3>Automated Student Attendance Portal Documentation</h3><p>Database schema and authentication flow documentation for attendance tracking.</p>`,
+            team: [
+                { name: "Ethan Davis", role: "Team Lead", roll: "26CS421", av: "ED" }
+            ]
+        },
+        "AI-Powered Proctoring Tool": {
+            name: "AI-Powered Proctoring Tool",
+            desc: "AI monitoring system for online examinations.",
+            div: "Division B",
+            milestone: "Phase 3 (Final Defense)",
+            status: "Pending",
+            liveUrl: "https://example.com/proctoring",
+            files: [],
+            screenshots: [],
+            doc: `<h3>AI-Powered Proctoring Tool Documentation</h3><p>Machine learning model specifications and real-time video stream analysis documentation.</p>`,
+            team: [
+                { name: "Lucas Brown", role: "Team Lead", roll: "26CS430", av: "LB" }
+            ]
+        },
+        "Cloud-Based Resource Management": {
+            name: "Cloud-Based Resource Management",
+            desc: "Cloud infrastructure resource scheduler.",
+            div: "Division B",
+            milestone: "Phase 1 (Synopsis)",
+            status: "Pending",
+            liveUrl: "https://example.com/cloud-res",
+            files: [],
+            screenshots: [],
+            doc: `<h3>Cloud-Based Resource Management Documentation</h3><p>Resource allocation models and cloud architecture documentation.</p>`,
+            team: [
+                { name: "Kunal Shah", role: "Team Lead", roll: "26CS612", av: "KS" }
+            ]
+        },
+        "NLP Screening System": {
+            name: "NLP Screening System",
+            desc: "AI-based research abstract screener.",
+            div: "Division A",
+            milestone: "Phase Final",
+            status: "Approved",
+            liveUrl: "https://example.com/nlp",
+            files: [],
+            screenshots: [],
+            doc: `<h3>NLP Screening System Documentation</h3><p>Natural language processing models and ranking algorithm details.</p>`,
+            team: [
+                { name: "Sneha Gupta", role: "Team Lead", roll: "26CS04", av: "SG" },
+                { name: "Rohan Mehta", role: "Team Member", roll: "26CS05", av: "RM" }
+            ]
+        },
+        "Interactive LMS Portal": {
+            name: "Interactive LMS Portal",
+            desc: "Learning management system with quiz modules.",
+            div: "Division B",
+            milestone: "Phase 1",
+            status: "Pending Review",
+            liveUrl: "https://example.com/lms",
+            files: [],
+            screenshots: [],
+            doc: `<h3>Interactive LMS Portal Documentation</h3><p>Student assessment modules and course management system flow.</p>`,
+            team: [
+                { name: "Karan Shah", role: "Team Lead", roll: "26IT20", av: "KS" },
+                { name: "Neha Joshi", role: "Team Member", roll: "26IT21", av: "NJ" },
+                { name: "Pooja Rana", role: "Team Member", roll: "26IT22", av: "PR" }
+            ]
+        },
+        "AI Traffic Analyzer": {
+            name: "AI Traffic Analyzer",
+            desc: "Computer vision vehicle counting platform.",
+            div: "Division C",
+            milestone: "Phase 3",
+            status: "Pending Review",
+            liveUrl: "https://example.com/traffic",
+            files: [],
+            screenshots: [],
+            doc: `<h3>AI Traffic Analyzer Documentation</h3><p>YOLO object detection setup and traffic congestion analysis report.</p>`,
+            team: [
+                { name: "Amit Patel", role: "Team Lead", roll: "26AI11", av: "AP" },
+                { name: "Raj Kumar", role: "Team Member", roll: "26AI12", av: "RK" }
+            ]
+        }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const projTitleParam = urlParams.get('title') || urlParams.get('project') || "IoT Biometric System";
+
+    const currentProject = projectsDatabase[projTitleParam] || {
+        name: projTitleParam,
+        desc: "Detailed project overview and implementation records.",
+        div: "Division A",
+        milestone: "Phase 1",
+        status: "Submitted",
+        liveUrl: "#",
+        files: [],
+        screenshots: [],
+        doc: `<h3>${projTitleParam} Documentation</h3><p>Standard project documentation and technical specification report.</p>`,
+        team: [
+            { name: "Student Member", role: "Team Lead", roll: "26CS00", av: "SM" }
+        ]
+    };
+
+    let files = currentProject.files;
+    let screenshots = currentProject.screenshots;
+
+    window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('headerProjName').textContent = currentProject.name;
+        document.getElementById('headerProjStatus').textContent = `${currentProject.milestone} · ${currentProject.status}`;
+        document.getElementById('overviewProjTitle').textContent = currentProject.name;
+        document.getElementById('overviewProjDesc').textContent = currentProject.desc;
+        document.getElementById('metaDivision').textContent = currentProject.div;
+        document.getElementById('metaTeam').textContent = currentProject.team.map(m => m.name).join(', ');
+        document.getElementById('metaCategory').textContent = currentProject.milestone;
+        document.getElementById('modalEvalProjTitle').textContent = currentProject.name;
+        document.getElementById('liveDemoLink').href = currentProject.liveUrl;
+
+        document.getElementById('filesCountBadge').textContent = files.length;
+        document.getElementById('filesListContainer').innerHTML = files.length ? files.map(f => `
+            <div class="file-item">
+                <div class="file-ext-badge">${f.type}</div>
+                <div class="file-info">
+                    <div class="file-name">${f.name}</div>
+                    <div class="file-meta"><span>${f.size}</span> <span>•</span> <span>Uploaded on ${f.date}</span></div>
+                </div>
+                <div class="file-actions">
+                    <button class="icon-btn" onclick="viewFileContent('${f.name}')"><i class="fa-solid fa-eye"></i> View</button>
+                    <button class="icon-btn" onclick="downloadFile('${f.name}')"><i class="fa-solid fa-download"></i></button>
+                </div>
+            </div>
+        `).join('') : `<div style="color:var(--muted); text-align:center; padding:20px;">No files uploaded yet.</div>`;
+
+        document.getElementById('screenshotsCountBadge').textContent = screenshots.length;
+        document.getElementById('screenshotsGridContainer').innerHTML = screenshots.length ? screenshots.map(s => `
+            <div class="screenshot-card">
+                <img src="${s.url}" alt="${s.title}">
+                <div class="screenshot-actions">
+                    <button class="icon-btn" style="flex:1; justify-content:center;" onclick="viewImage('${s.url}')"><i class="fa-solid fa-eye"></i> View</button>
+                    <button class="icon-btn" style="flex:1; justify-content:center;" onclick="downloadImage('${s.url}')"><i class="fa-solid fa-download"></i></button>
+                </div>
+            </div>
+        `).join('') : `<div style="color:var(--muted); text-align:center; padding:20px;">No screenshots available.</div>`;
+
+        document.getElementById('docContentBox').innerHTML = currentProject.doc;
+
+        document.getElementById('teamGridContainer').innerHTML = currentProject.team.map(t => `
+            <div class="team-card">
+                <div class="team-avatar">${t.av}</div>
+                <div class="team-name">${t.name}</div>
+                <div class="team-role">${t.role}</div>
+                <div style="font-size:11px; color:var(--cyan); margin-top:6px;">Roll: ${t.roll}</div>
+            </div>
+        `).join('');
+    });
+
+    function openTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('panel-' + tabId).classList.add('active');
+        document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    function viewFileContent(fileName) {
+        const file = files.find(f => f.name === fileName);
+        if (file) {
+            document.getElementById('modalFileName').textContent = file.name;
+            document.getElementById('modalFileCode').textContent = file.code;
+            document.getElementById('codeModal').style.display = 'flex';
+        }
+    }
+
+    function closeModal() { document.getElementById('codeModal').style.display = 'none'; }
+    function openEvaluationModal() { document.getElementById('evalModal').style.display = 'flex'; }
+    function closeEvalModal() { document.getElementById('evalModal').style.display = 'none'; }
+
+    function submitEvaluation(e) {
+        e.preventDefault();
+        alert(`Evaluation Submitted Successfully for ${currentProject.name}!`);
+        closeEvalModal();
+        window.location.href = "projects.html";
+    }
+
+    function downloadFile(name) {
+        const file = files.main.find(f => f.name === name);
+        if (!file) return;
+        const blob = new Blob([file.code], { type: 'text/plain;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = file.name;
+        link.click();
+    }
+
+    function downloadAllFiles() {
+        if (!files.length) { alert("No files to download."); return; }
+        const zip = new JSZip();
+        files.forEach(f => zip.file(f.name, f.code));
+        zip.generateAsync({ type: "blob" }).then(content => {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(content);
+            link.download = `${currentProject.name.toLowerCase().replace(/\s+/g, '_')}_files.zip`;
+            link.click();
+        });
+    }
+
+    function downloadAllScreenshots() {
+        if (!screenshots.length) { alert("No screenshots available."); return; }
+        const zip = new JSZip();
+        let count = 0;
+        screenshots.forEach((s, index) => {
+            fetch(s.url).then(res => res.blob()).then(blob => {
+                zip.file(`screenshot_${index + 1}.jpg`, blob);
+                count++;
+                if (count === screenshots.length) {
+                    zip.generateAsync({ type: "blob" }).then(content => {
+                        const link = document.createElement('a');
+                        link.href = URL.createObjectURL(content);
+                        link.download = `${currentProject.name.toLowerCase().replace(/\s+/g, '_')}_screenshots.zip`;
+                        link.click();
+                    });
+                }
+            }).catch(() => { count++; });
+        });
+    }
+
+    function viewImage(url) { window.open(url, '_blank'); }
+    function downloadImage(url) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'screenshot.jpg';
+        link.click();
+    }
+</script>
+
+</body>
+</html>

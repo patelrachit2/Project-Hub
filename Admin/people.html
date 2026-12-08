@@ -1,0 +1,1663 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+    <title>ProjectHub - People Management</title>
+
+    <link rel="stylesheet" href="admin.css">
+
+    <style>
+        /* =====================================================
+           PEOPLE PAGE ONLY
+           Existing ProjectHub theme comes from admin.css
+           ===================================================== */
+
+        .view-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .view-item {
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+
+        .view-label {
+            font-size: 12px;
+            opacity: 0.65;
+            margin-bottom: 5px;
+        }
+
+        .view-value {
+            font-size: 14px;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons .btn {
+            min-width: 58px;
+        }
+
+        .record-type {
+            font-size: 12px;
+            opacity: 0.65;
+            margin-top: 4px;
+        }
+
+        @media(max-width: 800px) {
+
+            .view-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="bg-grid"></div>
+
+    <div class="glow one"></div>
+    <div class="glow two"></div>
+
+    <div class="app">
+
+        <!-- =====================================================
+             SIDEBAR
+             ===================================================== -->
+
+        <aside class="sidebar">
+
+            <div>
+
+                <div class="brand">
+
+                    <img src="LOGO.jpeg" class="logo">
+
+                    <div class="brand-name">
+                        Project<span>Hub</span>
+                    </div>
+
+                </div>
+
+
+                <div class="profile">
+
+                    <div class="profile-top">
+
+                        <div class="avatar">
+                            AD
+                        </div>
+
+                        <div>
+
+                            <div
+                                class="profile-name"
+                                data-admin-name>
+                                College Admin
+                            </div>
+
+                            <div class="profile-role">
+                                College Admin
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="nav-title">
+                    Management
+                </div>
+
+
+                <nav class="nav">
+
+                    <a href="dashboard.html">
+                        <span class="nav-icon">⌂</span>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="people.html" class="active">
+                        <span class="nav-icon">👥</span>
+                        <span>People Management</span>
+                    </a>
+
+                    <a href="academic.html">
+                        <span class="nav-icon">▦</span>
+                        <span>Academic Structure</span>
+                    </a>
+
+                    <a href="projects.html">
+                        <span class="nav-icon">▣</span>
+                        <span>Project Management</span>
+                    </a>
+
+                    <a href="chatbot.html">
+                        <span class="nav-icon">🤖</span>
+                        <span>AI Chatbot</span>
+                    </a>
+
+                    <a href="announcements.html">
+                        <span class="nav-icon">📢</span>
+                        <span>Announcements</span>
+                    </a>
+
+                    <a href="reports.html">
+                        <span class="nav-icon">▤</span>
+                        <span>Reports</span>
+                    </a>
+
+                    <a href="settings.html">
+                        <span class="nav-icon">⚙</span>
+                        <span>Settings</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+
+            <div class="sidebar-bottom">
+
+                <nav class="nav">
+
+                    <a href="login.html" data-logout>
+                        <span class="nav-icon">⇥</span>
+                        <span>Logout</span>
+                    </a>
+
+                </nav>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =====================================================
+             MAIN
+             ===================================================== -->
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <button
+                    class="mobile-menu"
+                    onclick="toggleMenu()">
+                    ☰
+                </button>
+
+                <div class="topbar-title">
+                    People Management
+                </div>
+
+                <div class="top-actions">
+
+                    <a
+                        href="settings.html"
+                        class="top-avatar">
+                        AD
+                    </a>
+
+                </div>
+
+            </header>
+
+
+            <section class="content">
+
+                <!-- =================================================
+                     PAGE HEADER
+                     ================================================= -->
+
+                <div class="page-head">
+
+                    <div>
+
+                        <h1>
+                            People Management
+                        </h1>
+
+                        <p>
+                            Manage student and faculty records belonging to this college.
+                        </p>
+
+                    </div>
+
+                    <div class="actions">
+
+                        <button
+                            class="btn primary"
+                            onclick="addRecord(currentType)">
+                            ＋ Add Record
+                        </button>
+
+                        <a
+                            class="btn cyan"
+                            href="import.html">
+                            ⇧ Bulk Import
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     TABS
+                     ================================================= -->
+
+                <div class="tabs">
+
+                    <button
+                        class="tab active"
+                        id="tab-student"
+                        onclick="setType('Student')">
+                        Students
+                    </button>
+
+                    <button
+                        class="tab"
+                        id="tab-faculty"
+                        onclick="setType('Faculty')">
+                        Faculty
+                    </button>
+
+                </div>
+
+
+                <!-- =================================================
+                     SEARCH
+                     ================================================= -->
+
+                <div class="panel">
+
+                    <div class="search-row">
+
+                        <input
+                            id="q"
+                            class="input"
+                            placeholder="Search name, email, enrollment, department..."
+                            oninput="render()">
+
+                        <select
+                            id="status"
+                            class="select"
+                            style="max-width:180px"
+                            onchange="render()">
+
+                            <option value="">
+                                All Status
+                            </option>
+
+                            <option value="Active">
+                                Active
+                            </option>
+
+                            <option value="Inactive">
+                                Inactive
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         TABLE
+                         ================================================= -->
+
+                    <div class="table-wrap">
+
+                        <table class="data-table">
+
+                            <thead id="thead"></thead>
+
+                            <tbody id="tbody"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     ADD / EDIT MODAL
+                     ================================================= -->
+
+                <div
+                    class="modal"
+                    id="recordModal">
+
+                    <div class="modal-card">
+
+                        <div class="modal-head">
+
+                            <div>
+
+                                <h2 id="modalTitle">
+                                    Add Record
+                                </h2>
+
+                                <div
+                                    class="record-type"
+                                    id="modalType">
+                                    Student Information
+                                </div>
+
+                            </div>
+
+                            <button
+                                class="close"
+                                onclick="closeModal('recordModal')">
+                                ×
+                            </button>
+
+                        </div>
+
+
+                        <form
+                            id="recordForm"
+                            class="form-grid"
+                            onsubmit="saveRecordForm(event)">
+                        </form>
+
+
+                        <div class="modal-foot">
+
+                            <button
+                                type="button"
+                                class="btn"
+                                onclick="closeModal('recordModal')">
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                form="recordForm"
+                                class="btn primary">
+                                Save
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     VIEW MODAL
+                     ================================================= -->
+
+                <div
+                    class="modal"
+                    id="viewModal">
+
+                    <div class="modal-card">
+
+                        <div class="modal-head">
+
+                            <div>
+
+                                <h2 id="viewTitle">
+                                    Record Details
+                                </h2>
+
+                                <div
+                                    class="record-type"
+                                    id="viewType">
+                                    Student Information
+                                </div>
+
+                            </div>
+
+                            <button
+                                class="close"
+                                onclick="closeModal('viewModal')">
+                                ×
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            class="view-grid"
+                            id="viewContent">
+                        </div>
+
+
+                        <div class="modal-foot">
+
+                            <button
+                                type="button"
+                                class="btn"
+                                onclick="closeModal('viewModal')">
+                                Close
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn primary"
+                                onclick="editViewedRecord()">
+                                Edit Record
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <div id="toast" class="toast"></div>
+
+
+    <!-- ORIGINAL PROJECTHUB JAVASCRIPT -->
+
+    <script src="admin.js"></script>
+
+
+    <script>
+
+        /* =========================================================
+           CURRENT TYPE
+           ========================================================= */
+
+        let currentType =
+            new URLSearchParams(location.search).get('type') === 'faculty'
+                ? 'Faculty'
+                : 'Student';
+
+        let editingId = null;
+        let viewingId = null;
+
+
+        /* =========================================================
+           STUDENT / FACULTY SWITCH
+           ========================================================= */
+
+        function setType(type) {
+
+            currentType = type;
+
+            editingId = null;
+
+            document
+                .querySelectorAll('.tab')
+                .forEach(function(tab) {
+
+                    tab.classList.remove('active');
+
+                });
+
+            document
+                .getElementById(
+                    'tab-' + type.toLowerCase()
+                )
+                .classList.add('active');
+
+            document.getElementById('q').value = '';
+
+            document.getElementById('status').value = '';
+
+            render();
+
+        }
+
+
+        /* =========================================================
+           STUDENT FIELDS
+           
+           NOTE:
+           Student ID has been completely removed.
+           Enrollment is used as the student identifier.
+           ========================================================= */
+
+        function getStudentFields() {
+
+            return [
+
+                {
+                    name: 'name',
+                    label: 'Name',
+                    type: 'text',
+                    placeholder: 'Enter student name',
+                    required: true
+                },
+
+                {
+                    name: 'email',
+                    label: 'Email',
+                    type: 'email',
+                    placeholder: 'Enter email address',
+                    required: true
+                },
+
+                {
+                    name: 'rollNo',
+                    label: 'Roll No',
+                    type: 'text',
+                    placeholder: 'Enter roll number',
+                    required: true
+                },
+
+                {
+                    name: 'enrollment',
+                    label: 'Enrollment',
+                    type: 'text',
+                    placeholder: 'Enter enrollment number',
+                    required: true
+                },
+
+                {
+                    name: 'course',
+                    label: 'Course',
+                    type: 'text',
+                    placeholder: 'Enter course',
+                    required: true
+                },
+
+                {
+                    name: 'department',
+                    label: 'Department',
+                    type: 'text',
+                    placeholder: 'Enter department',
+                    required: true
+                },
+
+                {
+                    name: 'division',
+                    label: 'Division',
+                    type: 'text',
+                    placeholder: 'Enter division',
+                    required: true
+                },
+
+                {
+                    name: 'semester',
+                    label: 'Semester',
+                    type: 'text',
+                    placeholder: 'Enter semester',
+                    required: true
+                }
+
+            ];
+
+        }
+
+
+        /* =========================================================
+           FACULTY FIELDS
+           ========================================================= */
+
+        function getFacultyFields() {
+
+            return [
+
+                {
+                    name: 'idNo',
+                    label: 'Faculty ID',
+                    type: 'text',
+                    placeholder: 'Enter faculty ID',
+                    required: true
+                },
+
+                {
+                    name: 'name',
+                    label: 'Faculty Name',
+                    type: 'text',
+                    placeholder: 'Enter faculty name',
+                    required: true
+                },
+
+                {
+                    name: 'email',
+                    label: 'Email',
+                    type: 'email',
+                    placeholder: 'Enter email address',
+                    required: true
+                },
+
+                {
+                    name: 'department',
+                    label: 'Department',
+                    type: 'text',
+                    placeholder: 'Enter department',
+                    required: true
+                },
+
+                {
+                    name: 'division',
+                    label: 'Division',
+                    type: 'text',
+                    placeholder: 'Enter division',
+                    required: true
+                },
+
+                {
+                    name: 'semester',
+                    label: 'Semester',
+                    type: 'text',
+                    placeholder: 'Enter semester',
+                    required: true
+                },
+
+                {
+                    name: 'subject',
+                    label: 'Subject',
+                    type: 'text',
+                    placeholder: 'Enter subject',
+                    required: true
+                }
+
+            ];
+
+        }
+
+
+        /* =========================================================
+           ADD RECORD
+           ========================================================= */
+
+        function addRecord(type) {
+
+            currentType = type;
+
+            editingId = null;
+
+            document.getElementById(
+                'modalTitle'
+            ).textContent =
+                'Add ' + type + ' Record';
+
+            document.getElementById(
+                'modalType'
+            ).textContent =
+                type + ' Information';
+
+            buildForm(type, {});
+
+            document
+                .getElementById('recordModal')
+                .classList.add('show');
+
+        }
+
+
+        /* =========================================================
+           BUILD ADD / EDIT FORM
+           ========================================================= */
+
+        function buildForm(type, data) {
+
+            const form =
+                document.getElementById(
+                    'recordForm'
+                );
+
+            const fields =
+                type === 'Student'
+                    ? getStudentFields()
+                    : getFacultyFields();
+
+            let html = '';
+
+
+            fields.forEach(function(field) {
+
+                html += `
+
+                    <div class="form-group">
+
+                        <label>
+                            ${field.label}
+                        </label>
+
+                        <input
+                            class="input"
+                            type="${field.type}"
+                            name="${field.name}"
+                            value="${escAttr(
+                                data[field.name] || ''
+                            )}"
+                            placeholder="${field.placeholder}"
+                            ${field.required ? 'required' : ''}
+                        >
+
+                    </div>
+
+                `;
+
+            });
+
+
+            /* STATUS */
+
+            html += `
+
+                <div class="form-group">
+
+                    <label>
+                        Status
+                    </label>
+
+                    <select
+                        class="select"
+                        name="status"
+                        required>
+
+                        <option
+                            value="Active"
+                            ${
+                                data.status !== 'Inactive'
+                                    ? 'selected'
+                                    : ''
+                            }>
+                            Active
+                        </option>
+
+                        <option
+                            value="Inactive"
+                            ${
+                                data.status === 'Inactive'
+                                    ? 'selected'
+                                    : ''
+                            }>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+            `;
+
+
+            form.innerHTML = html;
+
+        }
+
+
+        /* =========================================================
+           SAVE RECORD
+           ========================================================= */
+
+        function saveRecordForm(event) {
+
+            event.preventDefault();
+
+            const form =
+                document.getElementById(
+                    'recordForm'
+                );
+
+            const formData =
+                new FormData(form);
+
+            const record = {};
+
+
+            formData.forEach(function(value, key) {
+
+                record[key] =
+                    value.trim();
+
+            });
+
+
+            if (!record.name) {
+
+                alert(
+                    'Please enter the name.'
+                );
+
+                return;
+
+            }
+
+
+            const key =
+                currentType === 'Student'
+                    ? DB.students
+                    : DB.faculty;
+
+
+            let records =
+                get(key);
+
+
+            /* EDIT */
+
+            if (editingId) {
+
+                const index =
+                    records.findIndex(
+                        function(item) {
+
+                            return item.id === editingId;
+
+                        }
+                    );
+
+
+                if (index !== -1) {
+
+                    records[index] = {
+
+                        ...records[index],
+
+                        ...record
+
+                    };
+
+                }
+
+            }
+
+
+            /* ADD */
+
+            else {
+
+                record.id =
+                    Date.now().toString();
+
+                records.push(record);
+
+            }
+
+
+            set(
+                key,
+                records
+            );
+
+
+            closeModal(
+                'recordModal'
+            );
+
+
+            editingId = null;
+
+            render();
+
+
+            if (typeof toast === 'function') {
+
+                toast(
+                    currentType +
+                    ' record saved successfully'
+                );
+
+            }
+
+        }
+
+
+        /* =========================================================
+           EDIT RECORD
+           ========================================================= */
+
+        function editRecord(type, id) {
+
+            currentType = type;
+
+            editingId = id;
+
+
+            const key =
+                type === 'Student'
+                    ? DB.students
+                    : DB.faculty;
+
+
+            const records =
+                get(key);
+
+
+            const record =
+                records.find(
+                    function(item) {
+
+                        return String(item.id) === String(id);
+
+                    }
+                );
+
+
+            if (!record) {
+
+                return;
+
+            }
+
+
+            document.getElementById(
+                'modalTitle'
+            ).textContent =
+                'Edit ' + type + ' Record';
+
+
+            document.getElementById(
+                'modalType'
+            ).textContent =
+                type + ' Information';
+
+
+            buildForm(
+                type,
+                record
+            );
+
+
+            document
+                .getElementById(
+                    'recordModal'
+                )
+                .classList.add('show');
+
+        }
+
+
+        /* =========================================================
+           VIEW RECORD
+           ========================================================= */
+
+        function viewRecord(type, id) {
+
+            currentType = type;
+            viewingId = id;
+
+            const key =
+                type === 'Student'
+                    ? DB.students
+                    : DB.faculty;
+
+
+            const records =
+                get(key);
+
+
+            const record =
+                records.find(
+                    function(item) {
+
+                        return String(item.id) === String(id);
+
+                    }
+                );
+
+
+            if (!record) {
+
+                return;
+
+            }
+
+
+            document.getElementById(
+                'viewTitle'
+            ).textContent =
+                type + ' Details';
+
+
+            document.getElementById(
+                'viewType'
+            ).textContent =
+                'Complete ' + type + ' Information';
+
+
+            const fields =
+                type === 'Student'
+                    ? getStudentFields()
+                    : getFacultyFields();
+
+
+            let html = '';
+
+
+            fields.forEach(function(field) {
+
+                let value =
+                    record[field.name];
+
+
+                if (
+                    value === undefined ||
+                    value === null ||
+                    value === ''
+                ) {
+
+                    value = '—';
+
+                }
+
+
+                html += `
+
+                    <div class="view-item">
+
+                        <div class="view-label">
+                            ${field.label}
+                        </div>
+
+                        <div class="view-value">
+                            ${esc(value)}
+                        </div>
+
+                    </div>
+
+                `;
+
+            });
+
+
+            /* STATUS */
+
+            html += `
+
+                <div class="view-item">
+
+                    <div class="view-label">
+                        Status
+                    </div>
+
+                    <div class="view-value">
+
+                        <span class="badge ${
+                            record.status === 'Active'
+                                ? 'green'
+                                : 'red'
+                        }">
+
+                            ${esc(
+                                record.status ||
+                                'Active'
+                            )}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            `;
+
+
+            document.getElementById(
+                'viewContent'
+            ).innerHTML =
+                html;
+
+
+            document
+                .getElementById(
+                    'viewModal'
+                )
+                .classList.add('show');
+
+        }
+
+
+
+        function editViewedRecord() {
+            const type = currentType;
+            const id = viewingId;
+            closeModal('viewModal');
+            if (id !== null && id !== undefined) editRecord(type, id);
+        }
+
+        /* =========================================================
+           DELETE RECORD
+           ========================================================= */
+
+        function deleteRecord(type, id) {
+
+            const key =
+                type === 'Student'
+                    ? DB.students
+                    : DB.faculty;
+
+
+            const records =
+                get(key);
+
+
+            const record =
+                records.find(
+                    function(item) {
+
+                        return String(item.id) === String(id);
+
+                    }
+                );
+
+
+            if (!record) {
+
+                return;
+
+            }
+
+
+            const confirmDelete =
+                confirm(
+                    'Are you sure you want to delete ' +
+                    record.name +
+                    '?'
+                );
+
+
+            if (!confirmDelete) {
+
+                return;
+
+            }
+
+
+            const updated =
+                records.filter(
+                    function(item) {
+
+                        return String(item.id) !== String(id);
+
+                    }
+                );
+
+
+            set(
+                key,
+                updated
+            );
+
+
+            render();
+
+
+            if (typeof toast === 'function') {
+
+                toast(
+                    type +
+                    ' record deleted successfully'
+                );
+
+            }
+
+        }
+
+
+        /* =========================================================
+           RENDER TABLE
+           ========================================================= */
+
+        function render() {
+
+            const key =
+                currentType === 'Student'
+                    ? DB.students
+                    : DB.faculty;
+
+
+            let records =
+                get(key);
+
+
+            const search =
+                (
+                    document.getElementById(
+                        'q'
+                    ).value || ''
+                ).toLowerCase();
+
+
+            const status =
+                document.getElementById(
+                    'status'
+                ).value;
+
+
+            records =
+                records.filter(
+                    function(item) {
+
+                        const matchesSearch =
+                            JSON.stringify(item)
+                                .toLowerCase()
+                                .includes(search);
+
+
+                        const matchesStatus =
+                            !status ||
+                            item.status === status;
+
+
+                        return (
+                            matchesSearch &&
+                            matchesStatus
+                        );
+
+                    }
+                );
+
+
+            /* =====================================================
+               STUDENT TABLE
+               ===================================================== */
+
+            if (currentType === 'Student') {
+
+                document.getElementById(
+                    'thead'
+                ).innerHTML = `
+
+                    <tr>
+
+                        <th>Name</th>
+
+                        <th>Email</th>
+
+                        <th>Roll No</th>
+
+                        <th>Enrollment</th>
+
+                        <th>Course</th>
+
+                        <th>Department</th>
+
+                        <th>Division</th>
+
+                        <th>Semester</th>
+
+                        <th>Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                `;
+
+
+                document.getElementById(
+                    'tbody'
+                ).innerHTML = records.map(
+
+                    function(item) {
+
+                        return `
+
+                            <tr>
+
+                                <td>
+                                    ${esc(
+                                        item.name || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.email || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.rollNo || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.enrollment || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.course || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.department || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.division || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.semester || '—'
+                                    )}
+                                </td>
+
+                                <td>
+
+                                    <span class="badge ${
+                                        item.status === 'Active'
+                                            ? 'green'
+                                            : 'red'
+                                    }">
+
+                                        ${esc(
+                                            item.status ||
+                                            'Active'
+                                        )}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="action-buttons">
+
+                                        <button
+                                            class="btn small"
+                                            onclick="viewRecord(
+                                                'Student',
+                                                '${item.id}'
+                                            )">
+
+                                            View
+
+                                        </button>
+
+
+                                        <button
+                                            class="btn small"
+                                            onclick="editRecord(
+                                                'Student',
+                                                '${item.id}'
+                                            )">
+
+                                            Edit
+
+                                        </button>
+
+
+                                        <button
+                                            class="btn small danger"
+                                            onclick="deleteRecord(
+                                                'Student',
+                                                '${item.id}'
+                                            )">
+
+                                            Delete
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }
+
+                ).join('') || `
+
+                    <tr>
+
+                        <td
+                            colspan="10"
+                            class="empty">
+
+                            No student records found.
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+
+
+            /* =====================================================
+               FACULTY TABLE
+               ===================================================== */
+
+            else {
+
+                document.getElementById(
+                    'thead'
+                ).innerHTML = `
+
+                    <tr>
+
+                        <th>Faculty ID</th>
+
+                        <th>Faculty Name</th>
+
+                        <th>Email</th>
+
+                        <th>Department</th>
+
+                        <th>Division</th>
+
+                        <th>Semester</th>
+
+                        <th>Subject</th>
+
+                        <th>Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                `;
+
+
+                document.getElementById(
+                    'tbody'
+                ).innerHTML = records.map(
+
+                    function(item) {
+
+                        return `
+
+                            <tr>
+
+                                <td>
+                                    ${esc(
+                                        item.idNo || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.name || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.email || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.department || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.division || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.semester || '—'
+                                    )}
+                                </td>
+
+                                <td>
+                                    ${esc(
+                                        item.subject || '—'
+                                    )}
+                                </td>
+
+                                <td>
+
+                                    <span class="badge ${
+                                        item.status === 'Active'
+                                            ? 'green'
+                                            : 'red'
+                                    }">
+
+                                        ${esc(
+                                            item.status ||
+                                            'Active'
+                                        )}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="action-buttons">
+
+                                        <button
+                                            class="btn small"
+                                            onclick="viewRecord(
+                                                'Faculty',
+                                                '${item.id}'
+                                            )">
+
+                                            View
+
+                                        </button>
+
+
+                                        <button
+                                            class="btn small"
+                                            onclick="editRecord(
+                                                'Faculty',
+                                                '${item.id}'
+                                            )">
+
+                                            Edit
+
+                                        </button>
+
+
+                                        <button
+                                            class="btn small danger"
+                                            onclick="deleteRecord(
+                                                'Faculty',
+                                                '${item.id}'
+                                            )">
+
+                                            Delete
+
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        `;
+
+                    }
+
+                ).join('') || `
+
+                    <tr>
+
+                        <td
+                            colspan="9"
+                            class="empty">
+
+                            No faculty records found.
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+
+        }
+
+
+        /* =========================================================
+           ESCAPE ATTRIBUTE VALUES
+           ========================================================= */
+
+        function escAttr(value) {
+
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+        }
+
+
+        /* =========================================================
+           INITIAL LOAD
+           ========================================================= */
+
+        if (currentType === 'Faculty') {
+
+            document
+                .getElementById('tab-student')
+                .classList.remove('active');
+
+            document
+                .getElementById('tab-faculty')
+                .classList.add('active');
+
+        }
+
+
+        render();
+
+    </script>
+
+</body>
+
+</html>
+```

@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ProjectHub - College Admins</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-grid"></div><div class="glow one"></div><div class="glow two"></div><div class="app">
+<aside class="sidebar"><div class="brand"><img src="LOGO.jpeg" class="logo"><div class="brand-name">Project<span>Hub</span></div></div>
+<div class="profile"><div class="profile-top"><div class="avatar">SA</div><div><div class="profile-name">Super Admin</div><div class="profile-role">Platform Administrator</div></div></div></div>
+<div class="nav-title">Navigation</div><nav class="nav"><a href="dashboard.html" class=""><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+<a href="manage_colleges.html" class=""><span class="nav-icon">▣</span><span>Colleges</span></a>
+<a href="manage_admins.html" class="active"><span class="nav-icon">♙</span><span>College Admins</span></a>
+<a href="subscriptions.html" class=""><span class="nav-icon">◈</span><span>Subscriptions</span></a>
+<a href="reports.html" class=""><span class="nav-icon">▤</span><span>Reports</span></a>
+
+<a href="settings.html" class=""><span class="nav-icon">⚙</span><span>Settings</span></a></nav>
+<div class="sidebar-bottom"><a class="nav logout" href="#" onclick="logout();return false"><span class="nav-icon">↪</span><span>Logout</span></a></div></aside>
+<main class="main"><header class="topbar"><div class="crumb">Super Admin / College Admins</div><div class="profile-top"><div class="avatar">SA</div></div></header>
+<section class="content">
+<div class="welcome"><h1>College Admin Management</h1><p>Manage administrator accounts assigned to ProjectHub colleges. Delete is disabled to protect platform records.</p></div>
+<div class="card"><div class="toolbar"><input id="adminSearch" class="search" placeholder="Search admin or college..." oninput="renderAdmins()"><div class="actions"><select id="adminStatus" class="select" style="width:140px" onchange="renderAdmins()"><option>All</option><option>Active</option><option>Inactive</option></select><button class="btn" onclick="addAdmin()">＋ Add College Admin</button></div></div>
+<div class="table-wrap"><table class="table" id="adminTable"><thead><tr><th>Admin Name</th><th>College</th><th>Email</th><th>Account</th><th>Last Login</th><th>Actions</th></tr></thead><tbody id="adminRows"></tbody></table></div></div>
+</section></main></div>
+<div id="modalMount"></div><script src="app.js"></script></body></html>

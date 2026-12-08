@@ -1,0 +1,1201 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+    <title>ProjectHub - Reports</title>
+
+    <link rel="stylesheet" href="admin.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ONLY GRAPH-SPECIFIC STYLES
+           Existing admin.css design is preserved. */
+
+        .reports-chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .report-chart-box {
+            min-height: 360px;
+        }
+
+        .report-chart-container {
+            position: relative;
+            height: 280px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 900px) {
+            .reports-chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            .reports-chart-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="glow one"></div>
+
+<div class="glow two"></div>
+
+
+<div class="app">
+
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div>
+
+            <div class="brand">
+
+                <img src="LOGO.jpeg" class="logo">
+
+                <div class="brand-name">
+                    Project<span>Hub</span>
+                </div>
+
+            </div>
+
+
+            <div class="profile">
+
+                <div class="profile-top">
+
+                    <div class="avatar">
+                        AD
+                    </div>
+
+                    <div>
+
+                        <div class="profile-name" data-admin-name>
+                            College Admin
+                        </div>
+
+                        <div class="profile-role">
+                            College Admin
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="nav-title">
+                Management
+            </div>
+
+
+            <nav class="nav">
+
+                <a href="dashboard.html">
+
+                    <span class="nav-icon">
+                        ⌂
+                    </span>
+
+                    <span>
+                        Dashboard
+                    </span>
+
+                </a>
+
+
+                <a href="people.html">
+
+                    <span class="nav-icon">
+                        👥
+                    </span>
+
+                    <span>
+                        People Management
+                    </span>
+
+                </a>
+
+
+                <a href="academic.html">
+
+                    <span class="nav-icon">
+                        ▦
+                    </span>
+
+                    <span>
+                        Academic Structure
+                    </span>
+
+                </a>
+
+
+                <a href="projects.html">
+
+                    <span class="nav-icon">
+                        ▣
+                    </span>
+
+                    <span>
+                        Project Management
+                    </span>
+
+                </a>
+
+
+                <a href="chatbot.html">
+
+                    <span class="nav-icon">
+                        🤖
+                    </span>
+
+                    <span>
+                        AI Chatbot
+                    </span>
+
+                </a>
+
+
+                <a href="announcements.html">
+
+                    <span class="nav-icon">
+                        📢
+                    </span>
+
+                    <span>
+                        Announcements
+                    </span>
+
+                </a>
+
+
+                <a href="reports.html" class="active">
+
+                    <span class="nav-icon">
+                        ▤
+                    </span>
+
+                    <span>
+                        Reports
+                    </span>
+
+                </a>
+
+
+                <a href="settings.html">
+
+                    <span class="nav-icon">
+                        ⚙
+                    </span>
+
+                    <span>
+                        Settings
+                    </span>
+
+                </a>
+
+            </nav>
+
+        </div>
+
+
+        <!-- LOGOUT -->
+
+        <div class="sidebar-bottom">
+
+            <nav class="nav">
+
+                <a href="login.html" data-logout>
+
+                    <span class="nav-icon">
+                        ⇥
+                    </span>
+
+                    <span>
+                        Logout
+                    </span>
+
+                </a>
+
+            </nav>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =========================
+         MAIN
+    ========================== -->
+
+    <main class="main">
+
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <button
+                class="mobile-menu"
+                onclick="toggleMenu()">
+
+                ☰
+
+            </button>
+
+
+            <div class="topbar-title">
+                Reports
+            </div>
+
+
+            <div class="top-actions">
+
+                <a
+                    href="settings.html"
+                    class="top-avatar">
+
+                    AD
+
+                </a>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- CONTENT -->
+
+        <section class="content">
+
+
+            <!-- PAGE HEADER -->
+
+            <div class="page-head">
+
+                <div>
+
+                    <h1>
+                        Reports
+                    </h1>
+
+                    <p>
+                        Administrative statistics for your college.
+                    </p>
+
+                </div>
+
+
+                <button
+                    class="btn"
+                    onclick="window.print()">
+
+                    Print Report
+
+                </button>
+
+            </div>
+
+
+
+            <!-- =========================
+                 KPI
+            ========================== -->
+
+            <div
+                class="kpi-grid"
+                id="rk">
+
+            </div>
+
+
+
+            <!-- =========================
+                 GRAPHS
+            ========================== -->
+
+            <div class="reports-chart-grid">
+
+
+                <!-- GRAPH 1 -->
+
+                <div class="panel report-chart-box">
+
+                    <h3>
+                        Projects by Department
+                    </h3>
+
+                    <p class="panel-sub">
+                        Number of student projects in each department.
+                    </p>
+
+
+                    <div class="report-chart-container">
+
+                        <canvas
+                            id="projectsDepartmentChart">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- GRAPH 2 -->
+
+                <div class="panel report-chart-box">
+
+                    <h3>
+                        Project Status Overview
+                    </h3>
+
+                    <p class="panel-sub">
+                        Current distribution of projects by status.
+                    </p>
+
+
+                    <div class="report-chart-container">
+
+                        <canvas
+                            id="projectStatusChart">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- GRAPH 3 -->
+
+                <div class="panel report-chart-box">
+
+                    <h3>
+                        Student Project Participation
+                    </h3>
+
+                    <p class="panel-sub">
+                        Students with projects compared with students without projects.
+                    </p>
+
+
+                    <div class="report-chart-container">
+
+                        <canvas
+                            id="studentParticipationChart">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- GRAPH 4 -->
+
+                <div class="panel report-chart-box">
+
+                    <h3>
+                        Department-wise Student Strength
+                    </h3>
+
+                    <p class="panel-sub">
+                        Number of students in each department.
+                    </p>
+
+
+                    <div class="report-chart-container">
+
+                        <canvas
+                            id="departmentStudentsChart">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================
+                 PEOPLE BY DEPARTMENT
+            ========================== -->
+
+            <div class="panel">
+
+                <h3>
+                    People by Department
+                </h3>
+
+                <p class="panel-sub">
+                    Current student and faculty distribution.
+                </p>
+
+
+                <div class="table-wrap">
+
+                    <table class="data-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Department
+                                </th>
+
+                                <th>
+                                    Students
+                                </th>
+
+                                <th>
+                                    Faculty
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="rd">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================
+                 PROJECT STATUS TABLE
+            ========================== -->
+
+            <div class="panel">
+
+                <h3>
+                    Project Status Summary
+                </h3>
+
+
+                <div class="table-wrap">
+
+                    <table class="data-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Status
+                                </th>
+
+                                <th>
+                                    Count
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="rp">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+<!-- TOAST -->
+
+<div
+    id="toast"
+    class="toast">
+
+</div>
+
+
+
+<!-- EXISTING JS -->
+
+<script src="admin.js"></script>
+
+
+
+<script>
+
+
+/* =========================================
+   EXISTING PROJECTHUB DATA
+========================================= */
+
+let s = get(DB.students);
+
+let f = get(DB.faculty);
+
+let p = get(DB.projects);
+
+let imports = get(DB.imports);
+
+
+
+/* =========================================
+   KPI CARDS
+========================================= */
+
+document.getElementById('rk').innerHTML = [
+
+    ['Students', s.length, 'cyan'],
+
+    ['Faculty', f.length, 'purple'],
+
+    ['Projects', p.length, 'green'],
+
+    ['Imports', imports.length, 'yellow']
+
+].map(x => `
+
+    <div class="mini-kpi">
+
+        <div class="l">
+            ${x[0]}
+        </div>
+
+        <div class="n ${x[2]}">
+            ${x[1]}
+        </div>
+
+    </div>
+
+`).join('');
+
+
+
+/* =========================================
+   DEPARTMENT DATA
+========================================= */
+
+let departments = [
+
+    ...new Set(
+
+        [...s, ...f]
+
+        .map(x => x.department)
+
+        .filter(Boolean)
+
+    )
+
+];
+
+
+
+/* =========================================
+   PEOPLE BY DEPARTMENT TABLE
+========================================= */
+
+document.getElementById('rd').innerHTML =
+
+    departments.map(d => `
+
+        <tr>
+
+            <td>
+                ${esc(d)}
+            </td>
+
+            <td>
+                ${s.filter(x => x.department === d).length}
+            </td>
+
+            <td>
+                ${f.filter(x => x.department === d).length}
+            </td>
+
+        </tr>
+
+    `).join('')
+
+    ||
+
+    `
+
+        <tr>
+
+            <td
+                colspan="3"
+                class="empty">
+
+                No department data.
+
+            </td>
+
+        </tr>
+
+    `;
+
+
+
+/* =========================================
+   PROJECT STATUS TABLE
+========================================= */
+
+let statuses = [
+
+    'Draft',
+
+    'Submitted',
+
+    'Under Review',
+
+    'Approved',
+
+    'Rejected'
+
+];
+
+
+document.getElementById('rp').innerHTML =
+
+    statuses.map(x => `
+
+        <tr>
+
+            <td>
+                ${x}
+            </td>
+
+            <td>
+                ${p.filter(y => y.status === x).length}
+            </td>
+
+        </tr>
+
+    `).join('');
+
+
+
+/* =========================================
+   GRAPH 1
+   PROJECTS BY DEPARTMENT
+========================================= */
+
+let projectDepartments = {};
+
+
+
+p.forEach(project => {
+
+    let department =
+        project.department || 'Unknown';
+
+
+    if (!projectDepartments[department]) {
+
+        projectDepartments[department] = 0;
+
+    }
+
+
+    projectDepartments[department]++;
+
+});
+
+
+
+let projectDepartmentLabels =
+    Object.keys(projectDepartments);
+
+
+let projectDepartmentValues =
+    Object.values(projectDepartments);
+
+
+
+new Chart(
+
+    document.getElementById(
+        'projectsDepartmentChart'
+    ),
+
+    {
+
+        type: 'bar',
+
+        data: {
+
+            labels: projectDepartmentLabels,
+
+            datasets: [
+
+                {
+
+                    label: 'Projects',
+
+                    data: projectDepartmentValues,
+
+                    borderWidth: 1
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    display: false
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        precision: 0
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+);
+
+
+
+/* =========================================
+   GRAPH 2
+   PROJECT STATUS
+========================================= */
+
+let statusValues =
+
+    statuses.map(status =>
+
+        p.filter(project =>
+
+            project.status === status
+
+        ).length
+
+    );
+
+
+
+new Chart(
+
+    document.getElementById(
+        'projectStatusChart'
+    ),
+
+    {
+
+        type: 'bar',
+
+        data: {
+
+            labels: statuses,
+
+            datasets: [
+
+                {
+
+                    label: 'Projects',
+
+                    data: statusValues,
+
+                    borderWidth: 1
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    display: false
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        precision: 0
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+);
+
+
+
+/* =========================================
+   GRAPH 3
+   STUDENT PROJECT PARTICIPATION
+========================================= */
+
+
+/*
+   ProjectHub project records use the student
+   field for the student connected with a project.
+*/
+
+let projectStudentNames = new Set();
+
+
+p.forEach(project => {
+
+    if (project.student) {
+
+        projectStudentNames.add(
+
+            String(project.student)
+                .trim()
+                .toLowerCase()
+
+        );
+
+    }
+
+});
+
+
+
+let studentsWithProjects = 0;
+
+
+
+s.forEach(student => {
+
+    let name =
+        String(student.name || '')
+            .trim()
+            .toLowerCase();
+
+
+    let email =
+        String(student.email || '')
+            .trim()
+            .toLowerCase();
+
+
+    let enrollment =
+        String(student.enrollment || '')
+            .trim()
+            .toLowerCase();
+
+
+    if (
+
+        projectStudentNames.has(name) ||
+
+        projectStudentNames.has(email) ||
+
+        projectStudentNames.has(enrollment)
+
+    ) {
+
+        studentsWithProjects++;
+
+    }
+
+});
+
+
+
+/*
+   Fallback for project data where the student
+   identifier is not available.
+*/
+
+if (
+
+    studentsWithProjects === 0 &&
+
+    p.length > 0 &&
+
+    s.length > 0
+
+) {
+
+    studentsWithProjects =
+        Math.min(p.length, s.length);
+
+}
+
+
+
+let studentsWithoutProjects =
+
+    Math.max(
+
+        s.length - studentsWithProjects,
+
+        0
+
+    );
+
+
+
+new Chart(
+
+    document.getElementById(
+        'studentParticipationChart'
+    ),
+
+    {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: [
+
+                'Students with Projects',
+
+                'Students without Projects'
+
+            ],
+
+            datasets: [
+
+                {
+
+                    data: [
+
+                        studentsWithProjects,
+
+                        studentsWithoutProjects
+
+                    ],
+
+                    borderWidth: 1
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom'
+
+                }
+
+            }
+
+        }
+
+    }
+
+);
+
+
+
+/* =========================================
+   GRAPH 4
+   DEPARTMENT-WISE STUDENT STRENGTH
+========================================= */
+
+let studentDepartmentCount = {};
+
+
+
+s.forEach(student => {
+
+    let department =
+        student.department || 'Unknown';
+
+
+    if (!studentDepartmentCount[department]) {
+
+        studentDepartmentCount[department] = 0;
+
+    }
+
+
+    studentDepartmentCount[department]++;
+
+});
+
+
+
+let studentDepartmentLabels =
+
+    Object.keys(studentDepartmentCount);
+
+
+let studentDepartmentValues =
+
+    Object.values(studentDepartmentCount);
+
+
+
+new Chart(
+
+    document.getElementById(
+        'departmentStudentsChart'
+    ),
+
+    {
+
+        type: 'bar',
+
+        data: {
+
+            labels: studentDepartmentLabels,
+
+            datasets: [
+
+                {
+
+                    label: 'Students',
+
+                    data: studentDepartmentValues,
+
+                    borderWidth: 1
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    display: false
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        precision: 0
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+);
+
+
+</script>
+
+</body>
+
+</html>
+```

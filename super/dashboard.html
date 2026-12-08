@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ProjectHub - Dashboard</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-grid"></div><div class="glow one"></div><div class="glow two"></div><div class="app">
+<aside class="sidebar"><div class="brand"><img src="LOGO.jpeg" class="logo"><div class="brand-name">Project<span>Hub</span></div></div>
+<div class="profile"><div class="profile-top"><div class="avatar">SA</div><div><div class="profile-name">Super Admin</div><div class="profile-role">Platform Administrator</div></div></div></div>
+<div class="nav-title">Navigation</div><nav class="nav"><a href="dashboard.html" class="active"><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+<a href="manage_colleges.html" class=""><span class="nav-icon">▣</span><span>Colleges</span></a>
+<a href="manage_admins.html" class=""><span class="nav-icon">♙</span><span>College Admins</span></a>
+<a href="subscriptions.html" class=""><span class="nav-icon">◈</span><span>Subscriptions</span></a>
+<a href="reports.html" class=""><span class="nav-icon">▤</span><span>Reports</span></a>
+
+<a href="settings.html" class=""><span class="nav-icon">⚙</span><span>Settings</span></a></nav>
+<div class="sidebar-bottom"><a class="nav logout" href="#" onclick="logout();return false"><span class="nav-icon">↪</span><span>Logout</span></a></div></aside>
+<main class="main"><header class="topbar"><div class="crumb">Super Admin / Dashboard</div><div class="profile-top"><div class="avatar">SA</div></div></header>
+<section class="content">
+<div class="welcome"><h1>Welcome back, Super Admin</h1><p>Manage ProjectHub colleges, College Admin accounts and subscriptions from one place.</p></div>
+<div class="metrics">
+<div class="metric"><div class="label">Total Colleges</div><div class="value" id="dTotal">0</div><div class="small">Platform registered</div></div>
+<div class="metric"><div class="label">Active Colleges</div><div class="value" id="dActive">0</div><div class="small">Currently enabled</div></div>
+<div class="metric"><div class="label">Active Subscriptions</div><div class="value" id="dSubs">0</div><div class="small">Current access</div></div>
+<div class="metric"><div class="label">Expired Subscriptions</div><div class="value" id="dExpired">0</div><div class="small" style="color:var(--yellow)">Needs attention</div></div></div>
+<div class="grid2"><div class="card"><div class="section-title">College Overview</div><div class="table-wrap"><table class="table"><thead><tr><th>College</th><th>ID</th><th>Admin</th><th>Plan</th><th>Expiry</th><th>Status</th><th></th></tr></thead><tbody id="dashRows"></tbody></table></div></div>
+<div class="card"><div class="section-title">Quick Actions</div><div class="list"><a class="btn" href="manage_colleges.html">＋ Add / Manage College</a><a class="btn" href="manage_admins.html">♙ Manage College Admins</a><a class="btn" href="subscriptions.html">◈ Manage Subscriptions</a><a class="btn" href="reports.html">▤ Open Reports</a></div><div class="section-title" style="margin-top:25px">Privacy Boundary</div><p class="muted" style="font-size:12px;line-height:1.7">This Super Admin panel handles platform-level accounts only. It does not expose student, faculty, project or evaluation records.</p></div></div>
+
+</section></main></div>
+<div id="modalMount"></div><script src="app.js"></script></body></html>

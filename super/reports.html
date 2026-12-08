@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ProjectHub - Reports</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-grid"></div><div class="glow one"></div><div class="glow two"></div><div class="app">
+<aside class="sidebar"><div class="brand"><img src="LOGO.jpeg" class="logo"><div class="brand-name">Project<span>Hub</span></div></div>
+<div class="profile"><div class="profile-top"><div class="avatar">SA</div><div><div class="profile-name">Super Admin</div><div class="profile-role">Platform Administrator</div></div></div></div>
+<div class="nav-title">Navigation</div><nav class="nav"><a href="dashboard.html" class=""><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+<a href="manage_colleges.html" class=""><span class="nav-icon">▣</span><span>Colleges</span></a>
+<a href="manage_admins.html" class=""><span class="nav-icon">♙</span><span>College Admins</span></a>
+<a href="subscriptions.html" class=""><span class="nav-icon">◈</span><span>Subscriptions</span></a>
+<a href="reports.html" class="active"><span class="nav-icon">▤</span><span>Reports</span></a>
+
+<a href="settings.html" class=""><span class="nav-icon">⚙</span><span>Settings</span></a></nav>
+<div class="sidebar-bottom"><a class="nav logout" href="#" onclick="logout();return false"><span class="nav-icon">↪</span><span>Logout</span></a></div></aside>
+<main class="main"><header class="topbar"><div class="crumb">Super Admin / Reports</div><div class="profile-top"><div class="avatar">SA</div></div></header>
+<section class="content">
+<div class="welcome"><h1>Platform Reports</h1><p>Live platform-level reporting based on the college and subscription data stored in this browser.</p></div>
+<div class="report-grid">
+<div class="metric"><div class="label">Total Colleges</div><div class="value" id="rTotal">0</div></div>
+<div class="metric"><div class="label">Active Colleges</div><div class="value" id="rActive">0</div></div>
+<div class="metric"><div class="label">Inactive Colleges</div><div class="value" id="rInactive">0</div></div>
+<div class="metric"><div class="label">Expired</div><div class="value" id="rExpired">0</div></div>
+<div class="metric"><div class="label">College Admins</div><div class="value" id="rAdmins">0</div></div>
+<div class="metric"><div class="label">Expiring ≤ 30 Days</div><div class="value" id="rExpiring">0</div></div>
+</div>
+<div class="report-charts-grid" style="margin-top:22px"><div class="card report-chart-card"><div class="section-title">Plans Distribution</div><p class="chart-subtitle">Number of colleges on each subscription plan.</p><canvas id="planChart" class="report-chart"></canvas></div>
+<div class="card report-chart-card"><div class="section-title">Subscription Status</div><p class="chart-subtitle">Current platform subscription health.</p><canvas id="statusChart" class="report-chart"></canvas></div>
+<div class="card report-chart-card"><div class="section-title">Expiry Outlook</div><p class="chart-subtitle">Subscriptions grouped by remaining time.</p><canvas id="expiryChart" class="report-chart"></canvas></div></div>
+<div class="grid2" style="margin-top:22px"><div class="card"><div class="section-title">Report Actions</div><div class="actions"><button class="btn" onclick="exportCSV()">↓ Export CSV</button><button class="btn secondary" onclick="printReport()">Print / Save PDF</button><a class="btn secondary" href="manage_colleges.html">Manage Data</a></div><p class="muted" style="font-size:11px;line-height:1.7;margin-top:18px">Reports use only platform-level records. No student, faculty, project or evaluation data is included.</p></div><div class="card"><div class="section-title">How to read this report</div><div class="report-guide"><div><b>Plans</b><span>Shows how colleges are distributed across 1, 5 and 10 year plans.</span></div><div><b>Status</b><span>Shows active, expiring, expired and inactive subscriptions.</span></div><div><b>Expiry</b><span>Highlights subscriptions that need attention soon.</span></div></div></div></div>
+<div class="card" style="margin-top:22px"><div class="toolbar"><div><div class="section-title" style="margin-bottom:4px">College Subscription Report</div><span class="muted" style="font-size:11px">Current status is calculated from expiry dates.</span></div><input id="reportSearch" class="search" placeholder="Filter report..." oninput="filterTable('reportSearch','reportTable')"></div>
+<div class="table-wrap"><table class="table" id="reportTable"><thead><tr><th>College</th><th>ID</th><th>Plan</th><th>Expiry</th><th>Status</th><th>Admin</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+</section></main></div>
+<div id="modalMount"></div><script src="app.js"></script></body></html>

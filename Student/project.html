@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectHub - Projects Directory</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+:root {
+    --bg: #060a16;
+    --sidebar: rgba(8, 13, 28, 0.92);
+    --card-bg: rgba(23, 31, 58, 0.75);
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #9ba5bd;
+    --cyan: #2ce0ff;
+    --purple: #7c3cff;
+    --pink: #c026ff;
+    --red: #ff4d6d;
+    --green: #3be1a1;
+    --yellow: #ffc34d;
+}
+
+body {
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(0,190,255,.14), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(150,40,255,.18), transparent 32%),
+        radial-gradient(circle at 60% 90%, rgba(90,20,190,.15), transparent 35%),
+        linear-gradient(135deg,#050914,#0b1228,#160b2d);
+    overflow-x: hidden;
+}
+
+/* ================= BACKGROUND ================= */
+
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 45px 45px;
+}
+
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(130px);
+    pointer-events: none;
+}
+
+.glow.one {
+    background: rgba(0,210,255,.12);
+    top: 5%;
+    left: 12%;
+}
+
+.glow.two {
+    background: rgba(160,40,255,.15);
+    right: 5%;
+    bottom: 5%;
+}
+
+/* ================= LAYOUT ================= */
+
+.app {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ================= SIDEBAR ================= */
+
+.sidebar {
+    width: 255px;
+    min-height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(8,13,28,.88);
+    backdrop-filter: blur(25px);
+    border-right: 1px solid rgba(255,255,255,.1);
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 28px;
+}
+
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,.3);
+    box-shadow: 0 0 20px rgba(44,224,255,.25);
+}
+
+.brand-name {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.brand-name span {
+    color: var(--cyan);
+}
+
+.profile {
+    padding: 15px;
+    margin-bottom: 25px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px;
+}
+
+.profile-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(150,40,255,.35);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+.profile-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.profile-role {
+    font-size: 11px;
+    color: var(--cyan);
+    margin-top: 4px;
+}
+
+.nav-title {
+    color: #65708a;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 12px 10px;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav a {
+    color: #929bb1;
+    text-decoration: none;
+    padding: 12px 13px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    transition: .25s;
+}
+
+.nav a:hover {
+    color: white;
+    background: rgba(255,255,255,.06);
+}
+
+.nav a.active {
+    color: white;
+    background: linear-gradient(90deg, rgba(86,45,255,.25), rgba(40,210,255,.08));
+    border: 1px solid rgba(80,110,255,.2);
+}
+
+.nav-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.sidebar-bottom {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+/* ================= MAIN ================= */
+
+.main {
+    width: calc(100% - 255px);
+    margin-left: 255px;
+}
+
+/* ================= TOPBAR ================= */
+
+.topbar {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 35px;
+    background: rgba(8,13,28,.62);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.search {
+    width: 320px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    background: rgba(3,7,18,.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.search svg {
+    width: 18px;
+    height: 18px;
+    stroke: #68738c;
+    stroke-width: 2;
+    fill: none;
+    flex-shrink: 0;
+}
+
+.search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    font-size: 13px;
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Notification Button Matching Dashboard */
+.notification {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.notification svg {
+    width: 20px;
+    height: 20px;
+    stroke: #a8b2c5;
+    stroke-width: 2;
+    fill: none;
+    transition: .2s;
+}
+
+.notification:hover svg {
+    stroke: white;
+}
+
+.notification-dot {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: #ff4d91;
+    border-radius: 50%;
+    top: -2px;
+    right: -2px;
+    box-shadow: 0 0 8px #ff4d91;
+}
+
+.top-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#5730ff,#c02cff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(150,40,255,.35);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* ================= CONTENT ================= */
+
+.content {
+    padding: 32px 35px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.welcome h1 {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.welcome p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ================= BORDER SWEEP CARD ================= */
+
+.sweep-card {
+    position: relative;
+    border-radius: 16px;
+    padding: 1px;
+    overflow: hidden;
+    background: rgba(255,255,255,.08);
+    box-shadow: 0 20px 60px rgba(0,0,0,.25), 0 0 35px rgba(90,40,190,.13);
+    margin-bottom: 24px;
+}
+
+.sweep-card::before {
+    content: "";
+    position: absolute;
+    width: 180%;
+    height: 180%;
+    top: -40%;
+    left: -40%;
+    background: conic-gradient(
+        transparent 0deg,
+        transparent 250deg,
+        rgba(44,224,255,.9) 275deg,
+        rgba(126,60,255,.9) 300deg,
+        transparent 325deg
+    );
+    animation: borderSweep 5s linear infinite;
+}
+
+.sweep-inner {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(135deg, rgba(23,31,58,.88), rgba(12,18,38,.82));
+    backdrop-filter: blur(25px);
+    border-radius: 15px;
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes borderSweep {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ================= PANEL HEADER & FILTERS ================= */
+
+.panel-header {
+    height: 70px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.panel-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.panel-subtitle {
+    color: #7f8aa2;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.filters-bar {
+    display: flex;
+    gap: 8px;
+}
+
+.filter-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.filter-chip:hover,
+.filter-chip.active {
+    background: rgba(44, 224, 255, 0.15);
+    color: var(--cyan);
+    border-color: rgba(44, 224, 255, 0.3);
+}
+
+/* ================= PROJECTS GRID ================= */
+
+.projects-grid {
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.public-project-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 18px;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.public-project-card:hover {
+    border-color: rgba(44,224,255,.3);
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.proj-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.proj-author-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2ce0ff, #7c3cff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.proj-author-info h4 {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.proj-author-info span {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.proj-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: white;
+}
+
+.proj-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-bottom: 14px;
+}
+
+.proj-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 10px;
+}
+
+.proj-tags {
+    font-size: 11px;
+    color: var(--cyan);
+    background: rgba(44, 224, 255, 0.1);
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.view-project-btn {
+    text-decoration: none;
+    font-size: 12px;
+    color: white;
+    background: rgba(124, 60, 255, 0.2);
+    border: 1px solid rgba(124, 60, 255, 0.4);
+    padding: 5px 12px;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.view-project-btn:hover {
+    background: rgba(124, 60, 255, 0.4);
+}
+
+/* ================= TOP 10 LEADERBOARD ================= */
+
+.top-list {
+    padding: 10px 22px 20px;
+}
+
+.top-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.top-item:last-child {
+    border-bottom: none;
+}
+
+.rank-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--yellow);
+    border: 1px solid rgba(255, 195, 77, 0.2);
+}
+
+.footer {
+    text-align: center;
+    color: #5f687d;
+    font-size: 11px;
+    margin: 30px 0 10px;
+}
+</style>
+
+<style id="simple-card-theme-override">
+/* Simple, consistent card styling: remove rotating glow/reflection effects. */
+.sweep-card::before, .sweep-card::after,
+.card-border-wrapper::before, .card-border-wrapper::after,
+.uni-card::before, .uni-card::after,
+.stat-card::before, .stat-card::after,
+.stats-card::before, .stats-card::after,
+.dash-card::before, .dash-card::after,
+.proj-card::before, .proj-card::after,
+.panel-card::before, .panel-card::after,
+.form-card::before, .form-card::after,
+.project-notice-card::before, .project-notice-card::after,
+.public-project-card::before, .public-project-card::after,
+.team-card::before, .team-card::after,
+.card::before, .card::after {
+  animation: none !important;
+  background-image: none !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+.sweep-card, .card-border-wrapper, .uni-card, .stat-card, .stats-card,
+.dash-card, .proj-card, .panel-card, .form-card, .project-notice-card,
+.public-project-card, .team-card, .card, .card-deadline, .report-card-item {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  background-image: none !important;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+.sweep-card:hover, .card-border-wrapper:hover, .uni-card:hover, .stat-card:hover,
+.stats-card:hover, .dash-card:hover, .proj-card:hover, .panel-card:hover,
+.form-card:hover, .project-notice-card:hover, .public-project-card:hover,
+.team-card:hover, .card:hover, .card-deadline:hover, .report-card-item:hover {
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+  transform: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <img src="LOGO.jpeg" class="logo" alt="ProjectHub">
+            <div class="brand-name">Project<span>Hub</span></div>
+        </div>
+
+        <!-- DYNAMIC USER PROFILE -->
+        <div class="profile">
+            <div class="profile-top">
+                <div class="avatar" data-avatar-initials id="sidebarAvatar">AJ</div>
+
+                <div>
+                    <div class="profile-name" id="sidebarName">Alex Johnson</div>
+                    <div class="profile-role" id="sidebarRole">Student / User</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-title">Workspace</div>
+
+        <nav class="nav">
+
+            <a href="dashboard.html">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="project.html" class="active">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </span>
+                <span>Projects</span>
+            </a>
+
+            <a href="upload.html">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </span>
+                <span>Upload</span>
+            </a>
+
+            <a href="deadline.html">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </span>
+                <span>Deadline</span>
+            </a>
+        <a href="notice.html" class="">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+            </span>
+            <span>Notice</span>
+        </a>
+
+
+            <a href="faculty_feedback.html">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </span>
+                <span>Faculty Feedback</span>
+            </a>
+
+            <a href="notifications.html">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                </span>
+                <span>Notifications</span>
+            </a>
+
+        </nav>
+
+        <div class="nav-title" style="margin-top:24px;">Account</div>
+
+        <nav class="nav">
+
+            <a href="profile.html">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </span>
+                <span>Profile</span>
+            </a>
+
+            <a href="settings.html">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                </span>
+                <span>Settings</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <nav class="nav">
+                <a href="logout.html">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- SEARCH BAR MODULE -->
+        <header class="topbar">
+
+            <div class="search">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+
+                <input type="text" placeholder="Search by project name, tech stack or author...">
+            </div>
+
+            <div class="top-actions">
+
+                <!-- NOTIFICATION ICON ADDED -->
+                <a href="notice.html" class="notification">
+                    <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="notification-dot"></span>
+                </a>
+
+                <!-- DYNAMIC TOP AVATAR -->
+                <div class="avatar top-avatar" data-avatar-initials id="topAvatar">AJ</div>
+
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <div class="welcome">
+
+                <div>
+                    <h1>Projects Directory 📂</h1>
+                    <p>
+                        Explore public repositories, apply stack filters,
+                        and check top-performing student projects.
+                    </p>
+                </div>
+
+                <a href="create_project.html"
+                   style="display:inline-flex; align-items:center; gap:9px; background:linear-gradient(135deg,#2ce0ff,#7c3cff); color:white; text-decoration:none; padding:12px 22px; border-radius:11px; font-size:13.5px; font-weight:600; box-shadow:0 4px 20px rgba(44,224,255,.22); transition:.2s;"
+                   onmouseover="this.style.opacity='.88';this.style.transform='translateY(-1px)'"
+                   onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">
+
+                    <svg viewBox="0 0 24 24"
+                         style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+
+                    New Project
+                </a>
+
+            </div>
+
+            <!-- TOP 10 LEADERBOARD -->
+            <div class="sweep-card">
+
+                <div class="sweep-inner">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <div class="panel-title">
+                                🏆 Top 10 Student Projects
+                            </div>
+
+                            <div class="panel-subtitle">
+                                Highest rated submissions evaluated by faculty members
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="top-list">
+
+                        <div class="top-item">
+
+                            <div style="display:flex;align-items:center;gap:14px;">
+
+                                <div class="rank-badge">01</div>
+
+                                <div>
+                                    <div style="font-size:14px;font-weight:600;">
+                                        Autonomous Delivery Drone OS
+                                    </div>
+
+                                    <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+                                        By Aarav Mehta • Score: 98/100
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <a href="project_workspace.html?mode=view&static=1&proj=drone"
+                               class="view-project-btn">
+                                View Project
+                            </a>
+
+                        </div>
+
+
+                        <div class="top-item">
+
+                            <div style="display:flex;align-items:center;gap:14px;">
+
+                                <div class="rank-badge">02</div>
+
+                                <div>
+                                    <div style="font-size:14px;font-weight:600;">
+                                        Neural Healthcare Diagnostics
+                                    </div>
+
+                                    <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+                                        By Sneha Gupta • Score: 95/100
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <a href="project_workspace.html?mode=view&static=1&proj=neural"
+                               class="view-project-btn">
+                                View Project
+                            </a>
+
+                        </div>
+
+
+                        <div class="top-item">
+
+                            <div style="display:flex;align-items:center;gap:14px;">
+
+                                <div class="rank-badge">03</div>
+
+                                <div>
+                                    <div style="font-size:14px;font-weight:600;">
+                                        Secure Cloud File Vault
+                                    </div>
+
+                                    <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+                                        By Kabir Das • Score: 92/100
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <a href="project_workspace.html?mode=view&static=1&proj=vault"
+                               class="view-project-btn">
+                                View Project
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PUBLIC PROJECTS -->
+            <div class="sweep-card">
+
+                <div class="sweep-inner">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <div class="panel-title">
+                                Public Projects
+                            </div>
+
+                            <div class="panel-subtitle" id="publicSubtitle">
+                                Browse community projects made public by students
+                            </div>
+                        </div>
+
+                        <div class="filters-bar">
+
+                            <button class="filter-chip active"
+                                    onclick="filterPublic('all',this)">
+                                All
+                            </button>
+
+                            <button class="filter-chip"
+                                    onclick="filterPublic('AI / ML',this)">
+                                AI / ML
+                            </button>
+
+                            <button class="filter-chip"
+                                    onclick="filterPublic('Web App',this)">
+                                Web Dev
+                            </button>
+
+                            <button class="filter-chip"
+                                    onclick="filterPublic('FinTech',this)">
+                                FinTech
+                            </button>
+
+                            <button class="filter-chip"
+                                    onclick="filterPublic('IoT',this)">
+                                IoT
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SEARCH WITHIN PUBLIC PROJECTS -->
+
+                    <div style="padding:14px 22px 0;">
+
+                        <div style="display:flex;align-items:center;gap:9px;background:rgba(3,7,18,.55);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:0 14px;height:40px;max-width:360px;">
+
+                            <svg viewBox="0 0 24 24"
+                                 style="width:16px;height:16px;stroke:#68738c;stroke-width:2;fill:none;flex-shrink:0;">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+
+                            <input id="publicSearch"
+                                   type="text"
+                                   placeholder="Search projects…"
+                                   oninput="renderPublicProjects()"
+                                   style="flex:1;background:none;border:none;outline:none;color:white;font-size:13px;">
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="projects-grid"
+                         id="publicGrid"
+                         style="min-height:120px;">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="footer">
+                © Copyright ProjectVault • Student Workspace • Version 1.0.1
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   DYNAMIC USER NAME + AVATAR SYNC (MATCHING DASHBOARD)
+   ========================================================= */
+
+function loadSidebarUser() {
+    const profileData = JSON.parse(localStorage.getItem('vaultProfile') || 'null');
+    const user = JSON.parse(localStorage.getItem('projecthub_currentUser') || localStorage.getItem('projecthub_user') || 'null');
+    
+    let fullName = 'Alex Johnson';
+    let avatarImg = '';
+
+    if (profileData) {
+        if (profileData.name) fullName = profileData.name;
+        if (profileData.avatarImg) avatarImg = profileData.avatarImg;
+    } else if (user) {
+        fullName = (user.name || user.fullName || user.enrollment || 'Alex Johnson').trim();
+        if (user.avatarImg) avatarImg = user.avatarImg;
+    }
+
+    const initials = fullName.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+    document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = fullName);
+    const sidebarName = document.getElementById('sidebarName');
+    if (sidebarName) sidebarName.textContent = fullName;
+
+    const avatarElements = [
+        document.getElementById('sidebarAvatar'),
+        document.getElementById('topAvatar')
+    ];
+
+    avatarElements.forEach(el => {
+        if (!el) return;
+        if (avatarImg) {
+            el.style.backgroundImage = `url(${avatarImg})`;
+            el.style.backgroundSize = 'cover';
+            el.style.backgroundPosition = 'center';
+            el.innerHTML = '';
+        } else {
+            el.style.backgroundImage = 'none';
+            el.textContent = initials;
+        }
+    });
+
+    const roleEl = document.getElementById('sidebarRole');
+    if (roleEl) roleEl.textContent = 'Student / User';
+}
+
+
+/* =========================================================
+   STATIC FALLBACK PROJECTS
+   ========================================================= */
+
+const STATIC_PUBLIC = [
+
+    {
+        id: 'static-1',
+        title: 'Smart Attendance System',
+        desc: 'Facial recognition-based automated attendance management system using Python and OpenCV.',
+        type: 'AI / ML',
+        author: 'Siddharth Kumar',
+        initials: 'SK',
+        timeAgo: '2 days ago',
+        tech: ['Python','OpenCV'],
+        status: 'Approved',
+        demo: '',
+        repo: ''
+    },
+
+    {
+        id: 'static-2',
+        title: 'E-Learning Marketplace',
+        desc: 'Full-stack web application for online student courses, real-time quizzes and integrated chat.',
+        type: 'Web App',
+        author: 'Priya Sharma',
+        initials: 'PS',
+        timeAgo: '4 days ago',
+        tech: ['React','Node.js','MongoDB'],
+        status: 'Approved',
+        demo: 'https://elearn-demo.vercel.app',
+        repo: ''
+    },
+
+    {
+        id: 'static-3',
+        title: 'Crypto Tracker & Portfolio',
+        desc: 'Real-time cryptocurrency tracking dashboard leveraging external public API sockets.',
+        type: 'FinTech',
+        author: 'Rohan Verma',
+        initials: 'RV',
+        timeAgo: '1 week ago',
+        tech: ['React','Node.js','CoinGecko API'],
+        status: 'Approved',
+        demo: '',
+        repo: ''
+    }
+
+];
+
+
+/* =========================================================
+   AVATAR GRADIENTS
+   ========================================================= */
+
+const AV_GRADS = [
+
+    'linear-gradient(135deg,#2ce0ff,#7c3cff)',
+
+    'linear-gradient(135deg,#3be1a1,#2ce0ff)',
+
+    'linear-gradient(135deg,#ffc34d,#ff8c42)',
+
+    'linear-gradient(135deg,#ff4d6d,#c026ff)',
+
+    'linear-gradient(135deg,#5730ff,#c02cff)'
+
+];
+
+
+let currentFilter = 'all';
+
+
+/* =========================================================
+   GET PUBLIC PROJECTS
+   ========================================================= */
+
+function getPublicProjects() {
+
+    const saved = JSON.parse(
+        localStorage.getItem('vaultProjects') || '[]'
+    );
+
+    const fromStorage = saved
+
+        .filter(p =>
+            (p.visibility || '').toLowerCase() === 'public'
+        )
+
+        .map((p, i) => ({
+
+            id: p.id,
+
+            title: p.title,
+
+            desc: p.desc || '',
+
+            type: p.type || p.category || 'Other',
+
+            author:
+                p.guide
+                    ? p.guide
+                    : (p.team && p.team.length
+                        ? p.team[0]
+                        : 'You'),
+
+            initials:
+                getInitials(
+                    p.guide ||
+                    (p.team && p.team[0]) ||
+                    p.title
+                ),
+
+            timeAgo:
+                timeAgo(p.createdAt),
+
+            tech:
+                p.tech || [],
+
+            status:
+                p.status || 'Draft',
+
+            demo:
+                p.demo || '',
+
+            repo:
+                p.repo || '',
+
+            score:
+    Number(
+        p.score ??
+        p.totalScore ??
+        p.marks ??
+        p.rating ??
+        0
+    ),
+
+            gradIdx:
+                i % AV_GRADS.length,
+
+            fromStorage: true
+
+        }));
+
+
+    return [
+        ...fromStorage,
+        ...STATIC_PUBLIC
+    ];
+}
+
+
+/* =========================================================
+   INITIALS
+   ========================================================= */
+
+function getInitials(name) {
+
+    if (!name) {
+        return '??';
+    }
+
+    return name
+        .trim()
+        .split(/\s+/)
+        .map(w => w[0])
+        .join('')
+        .substring(0, 2)
+        .toUpperCase();
+}
+
+
+/* =========================================================
+   TIME AGO
+   ========================================================= */
+
+function timeAgo(ts) {
+
+    if (!ts) {
+        return 'recently';
+    }
+
+    const diff = Date.now() - ts;
+
+    const mins =
+        Math.floor(diff / 60000);
+
+    const hours =
+        Math.floor(diff / 3600000);
+
+    const days =
+        Math.floor(diff / 86400000);
+
+
+    if (mins < 2) {
+        return 'just now';
+    }
+
+    if (mins < 60) {
+        return `${mins} minutes ago`;
+    }
+
+    if (hours < 24) {
+        return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    }
+
+    return `${days} day${days > 1 ? 's' : ''} ago`;
+}
+
+
+/* =========================================================
+   FILTER PUBLIC PROJECTS
+   ========================================================= */
+
+function filterPublic(type, btn) {
+
+    currentFilter = type;
+
+    document
+        .querySelectorAll('.filter-chip')
+        .forEach(c =>
+            c.classList.remove('active')
+        );
+
+    btn.classList.add('active');
+
+    renderPublicProjects();
+}
+
+
+/* =========================================================
+   RENDER PUBLIC PROJECTS
+   ========================================================= */
+
+function renderPublicProjects() {
+
+    const grid =
+        document.getElementById('publicGrid');
+
+    const search =
+        (
+            document.getElementById('publicSearch').value || ''
+        )
+        .trim()
+        .toLowerCase();
+
+    const sub =
+        document.getElementById('publicSubtitle');
+
+
+    let all =
+        getPublicProjects();
+
+
+    /* Filter by type */
+
+    if (currentFilter !== 'all') {
+
+        all =
+            all.filter(p =>
+                (p.type || '')
+                    .toLowerCase()
+                    .includes(
+                        currentFilter.toLowerCase()
+                    )
+            );
+
+    }
+
+
+    if (search) {
+
+    all =
+        all.filter(p =>
+
+            p.title
+                .toLowerCase()
+                .includes(search)
+
+            ||
+
+            p.desc
+                .toLowerCase()
+                .includes(search)
+
+            ||
+
+            (p.tech || [])
+                .some(t =>
+                    t.toLowerCase()
+                        .includes(search)
+                )
+
+            ||
+
+            (p.author || '')
+                .toLowerCase()
+                .includes(search)
+
+            ||
+
+            (p.type || '')
+                .toLowerCase()
+                .includes(search)
+
+        );
+
+}
+/* Score-wise sorting ONLY when searching */
+
+if (search) {
+
+    all.sort((a, b) => {
+
+        const scoreA = Number(a.score) || 0;
+        const scoreB = Number(b.score) || 0;
+
+        return scoreB - scoreA;
+
+    });
+
+}
+
+    sub.textContent = all.length
+
+        ? `${all.length} public project${all.length !== 1 ? 's' : ''} available`
+
+        : 'No matching projects';
+
+
+    if (!all.length) {
+
+        grid.innerHTML = `
+
+            <div style="grid-column:1/-1;text-align:center;padding:48px 20px;">
+
+                <div style="font-size:32px;margin-bottom:12px;opacity:.3;">
+                    🔍
+                </div>
+
+                <div style="font-size:14px;font-weight:600;color:rgba(248,250,252,.5);margin-bottom:6px;">
+                    No projects found
+                </div>
+
+                <div style="font-size:12px;color:var(--muted);">
+                    Try a different search term or filter
+                </div>
+
+            </div>
+
+        `;
+
+        return;
+    }
+
+
+    grid.innerHTML =
+        all
+            .map(p => buildPublicCard(p))
+            .join('');
+}
+
+
+/* =========================================================
+   BUILD PUBLIC CARD
+   ========================================================= */
+
+function buildPublicCard(p) {
+
+    /* Link always goes to workspace VIEW mode */
+
+    const link =
+        p.fromStorage
+
+            ? `project_workspace.html?id=${p.id}&mode=view`
+
+            : `project_workspace.html?mode=view&static=1`;
+
+
+    /* Technology tags */
+
+    const techHtml =
+        (p.tech || [])
+            .slice(0, 3)
+
+            .map(t => `
+
+                <span style="
+                    font-size:10.5px;
+                    background:rgba(44,224,255,.08);
+                    color:var(--cyan);
+                    border:1px solid rgba(44,224,255,.18);
+                    padding:2px 8px;
+                    border-radius:5px;
+                ">
+                    ${t}
+                </span>
+
+            `)
+
+            .join('');
+
+
+    const gradBg =
+        AV_GRADS[
+            (
+                p.gradIdx !== undefined
+                    ? p.gradIdx
+                    : 0
+            )
+        ];
+
+
+    /* Status badge */
+
+    const statusHtml =
+        p.fromStorage
+
+            ? (() => {
+
+                const map = {
+
+                    'Draft':
+                        [
+                            'rgba(255,195,77,.15)',
+                            '#ffc34d',
+                            'Draft'
+                        ],
+
+                    'Submitted':
+                        [
+                            'rgba(44,224,255,.12)',
+                            '#2ce0ff',
+                            'Submitted'
+                        ],
+
+                    'Approved':
+                        [
+                            'rgba(59,225,161,.12)',
+                            '#3be1a1',
+                            'Approved'
+                        ]
+
+                };
+
+
+                const s =
+                    map[p.status] || map['Draft'];
+
+
+                return `
+
+                    <span style="
+                        font-size:9.5px;
+                        font-weight:700;
+                        padding:2px 7px;
+                        border-radius:5px;
+                        background:${s[0]};
+                        color:${s[1]};
+                        border:1px solid ${s[1]}44;
+                        margin-left:6px;
+                    ">
+                        ${s[2]}
+                    </span>
+
+                `;
+
+            })()
+
+            : '';
+
+
+    /* Live Demo */
+
+    const demoBtn =
+        p.demo
+
+            ? `
+
+                <a href="${p.demo}"
+                   target="_blank"
+                   style="
+                       display:inline-flex;
+                       align-items:center;
+                       gap:5px;
+                       font-size:11px;
+                       color:var(--green);
+                       background:rgba(59,225,161,.08);
+                       border:1px solid rgba(59,225,161,.22);
+                       padding:4px 10px;
+                       border-radius:6px;
+                       text-decoration:none;
+                       transition:.18s;
+                   "
+                   onmouseover="this.style.background='rgba(59,225,161,.16)'"
+                   onmouseout="this.style.background='rgba(59,225,161,.08)'">
+
+                    <i class="fa-solid fa-play"
+                       style="font-size:9px;">
+                    </i>
+
+                    LiveDemo
+
+                </a>
+
+            `
+
+            : '';
+
+
+    /* Repository */
+
+    const repoBtn =
+        p.repo
+
+            ? `
+
+                <a href="${p.repo}"
+                   target="_blank"
+                   style="
+                       display:inline-flex;
+                       align-items:center;
+                       gap:5px;
+                       font-size:11px;
+                       color:var(--muted);
+                       background:rgba(255,255,255,.05);
+                       border:1px solid rgba(255,255,255,.1);
+                       padding:4px 10px;
+                       border-radius:6px;
+                       text-decoration:none;
+                       transition:.18s;
+                   "
+                   onmouseover="this.style.color='white'"
+                   onmouseout="this.style.color='var(--muted)'">
+
+                    <i class="fa-brands fa-github"
+                       style="font-size:10px;">
+                    </i>
+
+                    Code
+
+                </a>
+
+            `
+
+            : '';
+
+
+    return `
+
+        <div class="public-project-card">
+
+            <div>
+
+                <div class="proj-author">
+
+                    <div class="proj-author-avatar"
+                         style="background:${gradBg};">
+                        ${p.initials}
+                    </div>
+
+                    <div class="proj-author-info">
+
+                        <h4>
+                            ${p.author}
+                            ${statusHtml}
+                        </h4>
+
+                        <span>
+                            ${p.timeAgo}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="proj-title">
+                    ${p.title}
+                </div>
+
+
+                <div class="proj-desc">
+                    ${p.desc || 'No description provided.'}
+                </div>
+
+
+                ${
+                    techHtml
+                        ? `
+                            <div style="
+                                display:flex;
+                                flex-wrap:wrap;
+                                gap:5px;
+                                margin-bottom:10px;
+                            ">
+                                ${techHtml}
+                            </div>
+                        `
+                        : ''
+                }
+
+
+                ${
+                    (demoBtn || repoBtn)
+                        ? `
+                            <div style="
+                                display:flex;
+                                gap:6px;
+                                margin-bottom:10px;
+                            ">
+                                ${demoBtn}
+                                ${repoBtn}
+                            </div>
+                        `
+                        : ''
+                }
+
+            </div>
+
+
+            <div class="proj-footer">
+
+                <span class="proj-tags">
+                    ${p.type || 'General'}
+                </span>
+
+                <a href="${link}"
+                   class="view-project-btn">
+                    View Project
+                </a>
+
+            </div>
+
+        </div>
+
+    `;
+}
+
+
+/* =========================================================
+   INITIALIZE PAGE
+   ========================================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    /* Load Signup user's name and initials */
+    loadSidebarUser();
+
+    /* Render projects */
+    renderPublicProjects();
+
+});
+
+</script>
+
+</body>
+</html>

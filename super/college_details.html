@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ProjectHub - College Details</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-grid"></div><div class="glow one"></div><div class="glow two"></div><div class="app">
+<aside class="sidebar"><div class="brand"><img src="LOGO.jpeg" class="logo"><div class="brand-name">Project<span>Hub</span></div></div>
+<div class="profile"><div class="profile-top"><div class="avatar">SA</div><div><div class="profile-name">Super Admin</div><div class="profile-role">Platform Administrator</div></div></div></div>
+<div class="nav-title">Navigation</div><nav class="nav"><a href="dashboard.html" class=""><span class="nav-icon">⌂</span><span>Dashboard</span></a>
+<a href="manage_colleges.html" class="active"><span class="nav-icon">▣</span><span>Colleges</span></a>
+<a href="manage_admins.html" class=""><span class="nav-icon">♙</span><span>College Admins</span></a>
+<a href="subscriptions.html" class=""><span class="nav-icon">◈</span><span>Subscriptions</span></a>
+<a href="reports.html" class=""><span class="nav-icon">▤</span><span>Reports</span></a>
+
+<a href="settings.html" class=""><span class="nav-icon">⚙</span><span>Settings</span></a></nav>
+<div class="sidebar-bottom"><a class="nav logout" href="#" onclick="logout();return false"><span class="nav-icon">↪</span><span>Logout</span></a></div></aside>
+<main class="main"><header class="topbar"><div class="crumb">Super Admin / College Details</div><div class="profile-top"><div class="avatar">SA</div></div></header>
+<section class="content">
+<div class="welcome"><h1 id="detailTitle">College Details</h1><p>College account, assigned administrator and subscription information.</p></div>
+<div class="notice">Privacy boundary: this page contains platform-level college information only.</div>
+<div class="grid3">
+<div class="card"><div class="section-title">College</div><div class="list"><div class="list-item"><span class="muted">College ID</span><b id="detailId">—</b></div><div class="list-item"><span class="muted">Status</span><span id="detailStatus">—</span></div><div class="list-item"><span class="muted">Registered</span><span id="detailCreated">—</span></div></div></div>
+<div class="card"><div class="section-title">Assigned Admin</div><div class="list"><div class="list-item"><span class="muted">Name</span><b id="detailAdmin">—</b></div><div class="list-item"><span class="muted">Email</span><span id="detailEmail">—</span></div><div class="list-item"><span class="muted">Account</span><span id="detailAdminStatus">—</span></div></div></div>
+<div class="card"><div class="section-title">Subscription</div><div class="list"><div class="list-item"><span class="muted">Plan</span><b id="detailPlan">—</b></div><div class="list-item"><span class="muted">Start</span><span id="detailStart">—</span></div><div class="list-item"><span class="muted">Expiry</span><span id="detailExpiry">—</span></div></div></div>
+</div>
+<div class="card" style="margin-top:20px"><div class="section-title">Account Actions</div><div id="detailActions" class="actions"></div></div>
+</section></main></div>
+<div id="modalMount"></div><script src="app.js"></script></body></html>
